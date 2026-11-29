@@ -149,4 +149,45 @@ export const fixtures: { name: string; meta: WorksheetMeta; worksheet: Worksheet
       ],
     },
   },
+  {
+    name: "Grade 6 diagram gallery",
+    meta: { grade: 6, subject: "math", topicId: "area-of-composite-shapes", kind: "worksheet" },
+    worksheet: {
+      title: "Diagram check",
+      instructions: "Use each diagram to answer the question.",
+      sections: [
+        {
+          title: "Part A: Number sense",
+          instructions: "Answer each question.",
+          questions: [
+            { type: "fill-in-the-blank", prompt: "The array shows 4 × 6 = ___.", answers: ["24"], marks: 1, visual: { kind: "array", rows: 4, columns: 6 } },
+            { type: "fill-in-the-blank", prompt: "The blocks show the number ___.", answers: ["247"], marks: 1, visual: { kind: "base-ten", hundreds: 2, tens: 4, ones: 7 } },
+            { type: "fill-in-the-blank", prompt: "The money adds up to $___.", answers: ["3.40"], marks: 1, visual: { kind: "coins", money: ["toonie", "loonie", "quarter", "dime", "nickel"] } },
+          ],
+        },
+        {
+          title: "Part B: Geometry and measurement",
+          instructions: "Use the measurements shown.",
+          questions: [
+            { type: "show-your-work", prompt: "Find the area of the rectangle.", answer: "96 cm²", solution: ["A = l × w", "A = 12 × 8 = 96 cm²"], marks: 2, visual: { kind: "measured-shape", shape: "rectangle", labels: { width: "12 cm", height: "8 cm" } } },
+            { type: "show-your-work", prompt: "Find the area of the triangle.", answer: "30 m²", solution: ["A = b × h ÷ 2", "A = 10 × 6 ÷ 2 = 30 m²"], marks: 2, visual: { kind: "measured-shape", shape: "triangle", labels: { width: "10 m", height: "6 m" } } },
+            { type: "multiple-choice", prompt: "What kind of angle is this?", choices: ["acute", "right", "obtuse"], answerIndex: 2, explanation: "It is greater than 90° and less than 180°.", marks: 1, visual: { kind: "angle", degrees: 125 } },
+            { type: "short-answer", prompt: "Name the shape made by joining A, B, C and D.", lines: 1, answer: "A rectangle.", marks: 1, visual: { kind: "coordinate-plane", xMin: -5, xMax: 5, yMin: -5, yMax: 5, points: [{ label: "A", x: -3, y: 2 }, { label: "B", x: 3, y: 2 }, { label: "C", x: 3, y: -2 }, { label: "D", x: -3, y: -2 }], connect: true } },
+            { type: "short-answer", prompt: "What is the volume of the prism?", lines: 1, answer: "60 cm³ (5 × 4 × 3)", marks: 2, visual: { kind: "measured-shape", shape: "rectangular-prism", labels: { width: "5 cm", height: "3 cm", depth: "4 cm" } } },
+          ],
+        },
+        {
+          title: "Part C: Data and thinking",
+          instructions: "Read each diagram carefully.",
+          questions: [
+            { type: "short-answer", prompt: "Which month was warmest in Ottawa?", lines: 1, answer: "July (21 °C).", marks: 1, visual: { kind: "line-graph", title: "Ottawa average temperature", xLabels: ["Jan", "Mar", "May", "Jul", "Sep", "Nov"], series: [{ name: "Ottawa", values: [-10, -3, 13, 21, 15, 1] }], valueLabel: "°C" } },
+            { type: "short-answer", prompt: "What percent of students walk to school?", lines: 1, answer: "40%", marks: 1, visual: { kind: "circle-graph", title: "How we get to school", categories: ["Walk", "Bus", "Car", "Bike"], values: [12, 9, 6, 3] } },
+            { type: "fill-in-the-blank", prompt: "Confederation happened in ___.", answers: ["1867"], marks: 1, visual: { kind: "timeline", title: "Building Canada", events: [{ date: "1867", label: "Confederation" }, { date: "1870", label: "Manitoba joins" }, { date: "1885", label: "Railway finished" }, { date: "1905", label: "" }] } },
+            { type: "short-answer", prompt: "Add one thing to each part of the Venn diagram.", lines: 2, answer: "Answers vary, e.g. Squares: 4 equal sides; Both: 4 right angles; Rectangles: 2 long sides.", marks: 2, visual: { kind: "venn", leftTitle: "Squares", rightTitle: "Rectangles", left: ["All sides equal", ""], both: ["4 right angles", ""], right: ["Opposite sides equal", ""] } },
+            { type: "short-answer", prompt: "Fill in the missing step of the water cycle.", lines: 1, answer: "Condensation", marks: 1, visual: { kind: "flow", style: "cycle", steps: ["Evaporation", "", "Precipitation", "Collection"] } },
+          ],
+        },
+      ],
+    },
+  },
 ];

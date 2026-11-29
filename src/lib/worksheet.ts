@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { resourceKinds, type ResourceKind } from "@/data/resource-kinds";
+import { resourceKinds, type ResourceKind, type WorksheetKind } from "@/data/resource-kinds";
 import type { SubjectId } from "@/data/subjects";
 import { bandProfiles, gradeBand } from "./grade-bands";
 import { pictureNames } from "./pictures";
@@ -11,10 +11,10 @@ import { pictureNames } from "./pictures";
 // something to work from (a reading passage, a data table, a grammar rule box
 // or a word bank), followed by its questions.
 
-const text = (description: string) => z.string().min(1).describe(description);
+export const text = (description: string) => z.string().min(1).describe(description);
 const marks = z.number().int().min(1).max(10).describe("How many marks the question is worth");
 
-const picture = z.enum(pictureNames).describe("A picture from the picture list");
+export const picture = z.enum(pictureNames).describe("A picture from the picture list");
 
 // Drawings the site makes from data, so they're always accurate and print
 // cleanly: counting pictures, ten-frames, number lines, fraction models, bar
@@ -32,7 +32,20 @@ export const shapeNames = [
   "parallelogram",
 ] as const;
 
-const visual = z.discriminatedUnion("kind", [
+export const coinNames = ["nickel", "dime", "quarter", "loonie", "toonie", "five", "ten", "twenty"] as const;
+export const measuredShapes = [
+  "rectangle",
+  "square",
+  "triangle",
+  "right-triangle",
+  "parallelogram",
+  "trapezoid",
+  "circle",
+  "rectangular-prism",
+  "cylinder",
+] as const;
+
+export const visual = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("pictures"),
     groups: z
@@ -101,6 +114,96 @@ const visual = z.discriminatedUnion("kind", [
     kind: z.literal("shapes"),
     shapes: z.array(z.enum(shapeNames)).min(1).max(6),
     labelled: z.boolean().optional().describe("Show each shape's name under it"),
+  }),
+  z.object({
+    kind: z.literal("array"),
+    rows: z.number().int().min(1).max(10),
+    columns: z.number().int().min(1).max(12),
+    picture: picture.optional().describe("Leave out to draw dots"),
+  }),
+  z.object({
+    kind: z.literal("base-ten"),
+    hundreds: z.number().int().min(0).max(9),
+    tens: z.number().int().min(0).max(9),
+    ones: z.number().int().min(0).max(9),
+  }),
+  z.object({
+    kind: z.literal("coins"),
+    money: z
+      .array(z.enum(coinNames))
+      .min(1)
+      .max(12)
+      .describe("Canadian coins and bills: nickel, dime, quarter, loonie, toonie, five, ten, twenty"),
+  }),
+  z.object({
+    kind: z.literal("coordinate-plane"),
+    xMin: z.number().int().min(-10).max(0),
+    xMax: z.number().int().min(1).max(10),
+    yMin: z.number().int().min(-10).max(0),
+    yMax: z.number().int().min(1).max(10),
+    points: z
+      .array(z.object({ label: z.string().max(3).describe("A short label like A or P"), x: z.number(), y: z.number() }))
+      .max(8)
+      .describe("Points to plot; leave empty for students to plot their own"),
+    connect: z.boolean().optional().describe("Join the points in order to make a shape"),
+  }),
+  z.object({
+    kind: z.literal("angle"),
+    degrees: z.number().int().min(1).max(359),
+    showMeasure: z.boolean().optional().describe("true to print the measure; false when students measure or classify it"),
+  }),
+  z.object({
+    kind: z.literal("measured-shape"),
+    shape: z.enum(measuredShapes),
+    labels: z
+      .object({
+        width: z.string().optional().describe("Base, or bottom side"),
+        height: z.string().optional(),
+        depth: z.string().optional().describe("Prisms only"),
+        top: z.string().optional().describe("Trapezoid's top side"),
+        radius: z.string().optional(),
+        diameter: z.string().optional(),
+        hypotenuse: z.string().optional().describe("Right triangles only"),
+      })
+      .describe('Measurements to print beside each part, like "8 cm" or "?"'),
+  }),
+  z.object({
+    kind: z.literal("circle-graph"),
+    title: text("Graph title"),
+    categories: z.array(z.string().min(1)).min(2).max(6),
+    values: z.array(z.number().positive()).min(2).max(6).describe("One value per category; shown as percents of the total"),
+  }),
+  z.object({
+    kind: z.literal("line-graph"),
+    title: text("Graph title"),
+    xLabels: z.array(z.string().min(1)).min(2).max(12).describe("Labels along the bottom, e.g. months or years"),
+    series: z
+      .array(z.object({ name: text("Line name"), values: z.array(z.number()).min(2).max(12) }))
+      .min(1)
+      .max(2),
+    valueLabel: text("What the values measure, with units"),
+  }),
+  z.object({
+    kind: z.literal("timeline"),
+    title: text("Timeline title"),
+    events: z
+      .array(z.object({ date: text("A year or date, e.g. 1867"), label: z.string().describe("Leave empty for students to fill in") }))
+      .min(2)
+      .max(8)
+      .describe("In order from earliest to latest"),
+  }),
+  z.object({
+    kind: z.literal("venn"),
+    leftTitle: text("Left circle"),
+    rightTitle: text("Right circle"),
+    left: z.array(z.string()).max(4),
+    both: z.array(z.string()).max(4),
+    right: z.array(z.string()).max(4),
+  }),
+  z.object({
+    kind: z.literal("flow"),
+    style: z.enum(["chain", "cycle"]).describe("chain: steps in a row with arrows; cycle: steps in a loop"),
+    steps: z.array(z.string()).min(3).max(6).describe("Step labels; an empty string leaves a box for students to fill"),
   }),
 ]);
 
@@ -362,10 +465,6 @@ export function checkVisual(v: Visual): string | undefined {
       if (v.marked?.some((m) => m < v.start || m > v.end)) return "marked points must be on the number line.";
       return;
     }
-    case "bar-graph":
-      if (v.values.length !== v.categories.length) return "a bar graph needs one value per category.";
-      if (Math.max(...v.values) <= 0) return "a bar graph needs at least one value above 0.";
-      return;
     case "grid-map": {
       const cells = new Set<string>();
       for (const place of v.places) {
@@ -373,6 +472,50 @@ export function checkVisual(v: Visual): string | undefined {
         const cell = `${place.column},${place.row}`;
         if (cells.has(cell)) return "two places can't share a grid square.";
         cells.add(cell);
+      }
+      return;
+    }
+    case "array":
+      if (v.rows * v.columns > 100) return "an array can show at most 100 items.";
+      return;
+    case "base-ten":
+      if (v.hundreds + v.tens + v.ones === 0) return "base-ten blocks need at least one block.";
+      return;
+    case "coordinate-plane":
+      if (v.points.some((p) => p.x < v.xMin || p.x > v.xMax || p.y < v.yMin || p.y > v.yMax)) {
+        return "every point must be inside the coordinate plane.";
+      }
+      return;
+    case "measured-shape": {
+      const allowed: Record<string, string[]> = {
+        rectangle: ["width", "height"],
+        square: ["width"],
+        triangle: ["width", "height"],
+        "right-triangle": ["width", "height", "hypotenuse"],
+        parallelogram: ["width", "height"],
+        trapezoid: ["width", "height", "top"],
+        circle: ["radius", "diameter"],
+        "rectangular-prism": ["width", "height", "depth"],
+        cylinder: ["radius", "height", "diameter"],
+      };
+      const extra = Object.keys(v.labels).filter((k) => v.labels[k as keyof typeof v.labels] && !allowed[v.shape].includes(k));
+      if (extra.length) return `a ${v.shape} can't have a ${extra[0]} label; use ${allowed[v.shape].join(", ")}.`;
+      return;
+    }
+    case "circle-graph":
+    case "bar-graph":
+      if (v.values.length !== v.categories.length) return `a ${v.kind} needs one value per category.`;
+      if (Math.max(...v.values) <= 0) return `a ${v.kind} needs at least one value above 0.`;
+      return;
+    case "line-graph":
+      if (v.series.some((s) => s.values.length !== v.xLabels.length)) {
+        return "each line in a line graph needs one value per label along the bottom.";
+      }
+      return;
+    case "timeline": {
+      const years = v.events.map((e) => Number.parseFloat(e.date));
+      if (years.every((y) => !Number.isNaN(y)) && years.some((y, i) => i > 0 && y < years[i - 1])) {
+        return "timeline events must go from earliest to latest.";
       }
       return;
     }
@@ -432,7 +575,7 @@ export type WorksheetMeta = {
 };
 
 // Checks that the resource has what its kind needs.
-export function checkResourceKind(kind: ResourceKind, worksheet: Worksheet): string | undefined {
+export function checkResourceKind(kind: WorksheetKind, worksheet: Worksheet): string | undefined {
   const name = resourceKinds[kind].name.toLowerCase();
   switch (kind) {
     case "reading":
@@ -457,7 +600,7 @@ export function checkResourceKind(kind: ResourceKind, worksheet: Worksheet): str
 // Checks that a resource fits the student's age: not too long or too short,
 // with reading passages and written answers sized for the grade. There's some
 // leeway, since a good worksheet doesn't need to hit the numbers exactly.
-export function checkGradeFit(worksheet: Worksheet, grade: number, kind: ResourceKind): string | undefined {
+export function checkGradeFit(worksheet: Worksheet, grade: number, kind: WorksheetKind): string | undefined {
   const band = gradeBand(grade);
   const profile = bandProfiles[band];
   const [minQuestions, maxQuestions] = profile.size[kind].questions;

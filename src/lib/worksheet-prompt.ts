@@ -1,9 +1,32 @@
 import { courseFor, subjectNames, type Topic } from "@/data/curriculum";
-import { resourceKinds, type ResourceKind } from "@/data/resource-kinds";
+import { resourceKinds, type WorksheetKind } from "@/data/resource-kinds";
 import type { SubjectId } from "@/data/subjects";
 import { bandProfiles, gradeBand, type GradeBand } from "./grade-bands";
 import { pictureNames } from "./pictures";
 import { pickBlueprint, pickGenre } from "./worksheet-blueprints";
+
+// The drawings and pictures the site can show, shared by worksheets and slides.
+export const drawingGuide = `- pictures: groups of pictures to count, add (+) or take away (−). One picture with count 1 works as a simple illustration.
+- picture-cards: pictures with their words, for vocabulary and sorting. A card without a word leaves a line for students to write it.
+- ten-frame: counters in a ten-frame (up to 20).
+- array: rows and columns of dots or pictures, for multiplication and division.
+- base-ten: hundreds, tens and ones blocks, for place value.
+- coins: Canadian coins and bills, for counting money and making change.
+- number-line: with marked points, or blank labels to fill in.
+- fraction: a bar or circle split into equal parts, some shaded.
+- shapes: 2D shapes to name, sort or compare.
+- measured-shape: a rectangle, square, triangle, right triangle, parallelogram, trapezoid, circle, rectangular prism or cylinder with its measurements labelled (use "?" for the one to find).
+- angle: an angle to measure or classify, with or without its measure.
+- coordinate-plane: a grid with axes and plotted points (optionally joined into a shape); leave points empty for students to plot.
+- clock: an analog clock showing a time.
+- bar-graph, line-graph and circle-graph: data for reading, comparing and interpreting.
+- grid-map: a lettered and numbered grid with places, pictures and an optional compass.
+- timeline: dated events in order, with blank labels for students to fill in if you like. Also works for verb tenses (hier, aujourd'hui, demain).
+- venn: two overlapping circles to compare, with blank spaces allowed.
+- flow: steps joined by arrows, in a chain (causes and consequences, a process) or a cycle (water cycle, life cycle).
+Every drawing must match its question exactly: the numbers, labels and answer must agree. Only use a drawing when it helps the student understand or answer; never decorate. Never mention a drawing, map or picture that you didn't include.
+
+Pictures you can use (use these names exactly): ${pictureNames.join(", ")}.`;
 
 // The instructions Claude gets for every resource.
 //
@@ -26,23 +49,12 @@ What good resources do:
 - Use real Canadian and Ontario contexts, names (from many backgrounds) and places, metric units and Canadian spelling.
 - Every answer in the key must be correct and complete enough for a parent or tutor to mark with. Check every fact and calculation.
 
-Drawings you can add (the site draws them accurately; set "visual" on a question, or use a "visual" stimulus for a whole section):
-- pictures: groups of pictures to count, add (+) or take away (−). One picture with count 1 works as a simple illustration.
-- picture-cards: pictures with their words, for vocabulary and sorting. A card without a word leaves a line for students to write it.
-- ten-frame: counters in a ten-frame (up to 20).
-- number-line: with marked points, or blank labels to fill in.
-- fraction: a bar or circle split into equal parts, some shaded.
-- bar-graph: categories and values, for reading and comparing data.
-- clock: an analog clock showing a time.
-- grid-map: a lettered and numbered grid with places, pictures and an optional compass.
-- shapes: 2D shapes to name, sort or compare.
-Matching pairs can also show a picture beside each term.
-Only use a drawing when it helps the student answer. Never mention a drawing, map or picture that you didn't include.
-
-Pictures you can use (use these names exactly): ${pictureNames.join(", ")}.`;
+Drawings you can add (the site draws them accurately from your numbers; set "visual" on a question, or use a "visual" stimulus for a whole section):
+${drawingGuide}
+Matching pairs can also show a picture beside each term.`;
 
 // Number sizes students work with in each grade (Ontario Mathematics, 2020).
-const mathNumbers: Record<number, string> = {
+export const mathNumbers: Record<number, string> = {
   1: "whole numbers to 50, adding and subtracting within 20",
   2: "whole numbers to 200, adding and subtracting to 100",
   3: "whole numbers to 1,000",
@@ -145,6 +157,42 @@ function subjectGuide(subject: SubjectId, grade: number, band: GradeBand): strin
   }
 }
 
+// Which drawings suit a topic, from words in its name, strand and subtopics.
+// Each rule lists drawings for a range of grades.
+const diagramRules: { pattern: RegExp; grades: [number, number]; subjects?: SubjectId[]; drawings: string }[] = [
+  { pattern: /fraction/i, grades: [1, 8], drawings: "fraction models (bars and circles) and number lines" },
+  { pattern: /multipl|division|equal groups|arrays?\b|sharing/i, grades: [2, 5], drawings: "arrays and picture groups" },
+  { pattern: /place value|numbers to|tens and ones|counting to|comparing and ordering/i, grades: [1, 4], drawings: "base-ten blocks and number lines" },
+  { pattern: /adding|subtracting|addition|subtraction/i, grades: [1, 3], drawings: "picture groups, ten-frames and number lines" },
+  { pattern: /coins|money|change|costs|purchases|payment/i, grades: [1, 5], drawings: "Canadian coins and bills" },
+  { pattern: /time|clock|calendar/i, grades: [1, 4], subjects: ["math"], drawings: "clocks" },
+  { pattern: /integers|decimal|rational|number line|skip count/i, grades: [3, 8], drawings: "number lines" },
+  { pattern: /area|perimeter|volume|surface area|circumference|circles|pythagorean|composite shapes/i, grades: [3, 8], drawings: "measured shapes with labelled dimensions" },
+  { pattern: /angle/i, grades: [3, 8], drawings: "angles to measure or classify" },
+  { pattern: /cartesian|coordinate|quadrant|transformation|dilation|translation|reflection|rotation|linear relation|scatter/i, grades: [5, 8], drawings: "coordinate planes with plotted points or shapes" },
+  { pattern: /position|location|direction|maps?\b/i, grades: [1, 4], drawings: "grid maps with a compass" },
+  { pattern: /2d shapes|polygon|quadrilateral|triangles|symmetry|3d objects/i, grades: [1, 6], drawings: "shapes" },
+  { pattern: /data|graph|tally|survey|central tendency|mean|median|mode|probability|histogram/i, grades: [1, 8], subjects: ["math"], drawings: "bar graphs (and line or circle graphs in older grades)" },
+  { pattern: /circle graph/i, grades: [6, 8], drawings: "circle graphs" },
+  { pattern: /coding|pattern/i, grades: [1, 8], subjects: ["math"], drawings: "flow charts for steps and number lines or arrays for patterns" },
+  { pattern: /climate|weather|population|density|life expectancy|birth rate|quality of life|trade|economic/i, grades: [2, 8], drawings: "bar graphs, line graphs (e.g. climate graphs) and circle graphs of real data" },
+  { pattern: /resources|sustainab|environment|water|ecosystem|stewardship/i, grades: [2, 8], drawings: "cycle and flow diagrams" },
+  { pattern: /cause|consequence|conflict|rebellion|war|resistance|confederation|change/i, grades: [4, 8], drawings: "timelines and cause-and-consequence flow charts" },
+  { pattern: /histor|early societ|communities in canada|new france|1[789]\d\d|indian act|treat|residential|immigration|settlement|exploration|fur trade/i, grades: [3, 8], drawings: "timelines of dated events" },
+  { pattern: /then and now|traditions|past|compare|similarit|differen|needs and wants/i, grades: [1, 8], drawings: "Venn diagrams and picture cards to sort" },
+  { pattern: /community|neighbourhood|local|regions|provinces|landforms|physical/i, grades: [1, 6], subjects: ["social-studies"], drawings: "grid maps with pictures" },
+  { pattern: /pass[ée] compos[ée]|imparfait|futur|temps|tense|conditionnel|plus-que-parfait/i, grades: [4, 8], drawings: "a timeline of past, present and future (hier, aujourd'hui, demain)" },
+  { pattern: /food|animals|clothing|colours|family|weather|numbers|classroom|school|sports|body|community|places|transport|vocabulary|vocabulaire|nourriture|vêtements/i, grades: [1, 6], subjects: ["french", "french-immersion"], drawings: "picture cards with the French words, and matching with pictures" },
+];
+
+export function diagramHints(subject: SubjectId, grade: number, topic: Topic): string[] {
+  const text = `${topic.name} ${topic.strand} ${topic.subtopics.join(" ")}`;
+  const hints = diagramRules
+    .filter((r) => (!r.subjects || r.subjects.includes(subject)) && grade >= r.grades[0] && grade <= r.grades[1] && r.pattern.test(text))
+    .map((r) => r.drawings);
+  return [...new Set(hints)];
+}
+
 function range([low, high]: [number, number]): string {
   return `${low} to ${high}`;
 }
@@ -155,7 +203,7 @@ export function buildRequest(options: {
   grade: number;
   subject: SubjectId;
   topic: Topic;
-  kind: ResourceKind;
+  kind: WorksheetKind;
   focus?: string;
   random?: () => number;
 }): string {
@@ -182,6 +230,16 @@ export function buildRequest(options: {
     `- Design: ${profile.design}`,
     `- Question types that suit this age: ${profile.questionTypes}.`,
     `- Length: ${range(size.questions)} questions worth ${range(size.marks)} marks in total. Written answers get at most ${profile.maxLines} lines.`,
+  );
+
+  const hints = diagramHints(subject, grade, topic);
+  lines.push(
+    "",
+    hints.length
+      ? `Drawings that suit this topic: ${hints.join("; ")}. Use them where they help students understand or answer${
+          band === "early" ? " (in most questions at this age)" : band === "intermediate" ? " (only where they carry real information)" : ""
+        }.`
+      : `Drawings: use one only if it clearly helps with this topic${band === "early" ? "; pictures help young students in most questions" : ""}.`,
   );
 
   lines.push("", `What to make: ${kindInfo.recipe}`);

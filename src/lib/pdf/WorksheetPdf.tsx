@@ -20,7 +20,7 @@ import { describeTopic, type TopicDescription } from "@/data/curriculum";
 import { brand } from "@/lib/brand";
 import { gradeBand, type GradeBand } from "@/lib/grade-bands";
 import { picturePath, type PictureName } from "@/lib/pictures";
-import { drawVisual, type Prim } from "@/components/worksheet/visual-geometry";
+import { drawVisual, viewBoxOf, type Prim } from "@/components/worksheet/visual-geometry";
 import {
   matchingOrder,
   sectionMarks,
@@ -735,7 +735,7 @@ function VisualPdf({ visual, big = false, maxWidth = 470 }: { visual: Visual; bi
   const scale = Math.min(big ? 0.95 : 0.8, maxWidth / drawing.width);
   return (
     <View style={{ marginVertical: 5 }} wrap={false}>
-      <Svg width={drawing.width * scale} height={drawing.height * scale} viewBox={`0 0 ${drawing.width} ${drawing.height}`}>
+      <Svg width={drawing.width * scale} height={drawing.height * scale} viewBox={viewBoxOf(drawing)}>
         {drawing.prims.map((p, i) => (
           <PrimPdf key={i} p={p} />
         ))}
@@ -750,13 +750,13 @@ const SvgImage = Image as unknown as ComponentType<{ src: string; x: number; y: 
 function PrimPdf({ p }: { p: Prim }) {
   switch (p.t) {
     case "rect":
-      return <Rect x={p.x} y={p.y} width={p.w} height={p.h} rx={p.rx} fill={p.fill ?? "none"} stroke={p.stroke} strokeWidth={p.sw} />;
+      return <Rect x={p.x} y={p.y} width={p.w} height={p.h} rx={p.rx} fill={p.fill ?? "none"} fillOpacity={p.opacity} stroke={p.stroke} strokeWidth={p.sw} />;
     case "circle":
-      return <Circle cx={p.cx} cy={p.cy} r={p.r} fill={p.fill ?? "none"} stroke={p.stroke} strokeWidth={p.sw} />;
+      return <Circle cx={p.cx} cy={p.cy} r={p.r} fill={p.fill ?? "none"} fillOpacity={p.opacity} stroke={p.stroke} strokeWidth={p.sw} />;
     case "line":
       return <Line x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} stroke={p.stroke} strokeWidth={p.sw} strokeDasharray={p.dash} strokeLinecap="round" />;
     case "path":
-      return <Path d={p.d} fill={p.fill ?? "none"} stroke={p.stroke} strokeWidth={p.sw} />;
+      return <Path d={p.d} fill={p.fill ?? "none"} fillOpacity={p.opacity} stroke={p.stroke} strokeWidth={p.sw} />;
     case "text":
       return (
         <SvgText x={p.x} y={p.y} fill={p.fill} textAnchor={p.anchor} style={{ fontSize: p.size, fontFamily: p.bold ? "Fraunces" : "Sniglet", fontWeight: p.bold ? 700 : 400 }}>
