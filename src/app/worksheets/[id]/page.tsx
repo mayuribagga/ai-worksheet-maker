@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeftIcon } from "@/components/Icons";
 import { PrintableWorksheet } from "@/components/PrintableWorksheet";
+import { DeckView } from "@/components/slides/DeckView";
+import { PrintableDeck } from "@/components/slides/PrintableDeck";
 import { WorksheetActions } from "@/components/WorksheetActions";
 import { WorksheetView } from "@/components/WorksheetView";
 import { deleteWorksheet } from "../actions";
@@ -41,13 +43,17 @@ async function SavedWorksheet({ params }: { params: Promise<{ id: string }> }) {
               <form action={deleteWorksheet.bind(null, result.id)}>
                 <DeleteButton />
               </form>
-              <WorksheetActions worksheetId={result.id} />
+              <WorksheetActions worksheetId={result.id} slides={Boolean(result.deck)} />
             </div>
           )}
         </div>
 
         {result.status === "ok" ? (
-          <WorksheetView worksheet={result.worksheet} meta={result.meta} titleAs="h1" />
+          result.deck ? (
+            <DeckView deck={result.deck} meta={result.meta} titleAs="h1" />
+          ) : (
+            <WorksheetView worksheet={result.worksheet} meta={result.meta} titleAs="h1" />
+          )
         ) : (
           <p className="alert alert-error">
             This worksheet&apos;s saved data is damaged, so it can&apos;t be shown. You can delete it
@@ -58,7 +64,11 @@ async function SavedWorksheet({ params }: { params: Promise<{ id: string }> }) {
 
       {result.status === "ok" && (
         <div className="hidden print:block">
-          <PrintableWorksheet worksheet={result.worksheet} meta={result.meta} />
+          {result.deck ? (
+            <PrintableDeck deck={result.deck} meta={result.meta} />
+          ) : (
+            <PrintableWorksheet worksheet={result.worksheet} meta={result.meta} />
+          )}
         </div>
       )}
     </>

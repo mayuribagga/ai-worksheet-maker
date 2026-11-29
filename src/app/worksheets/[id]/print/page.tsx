@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PrintableWorksheet } from "@/components/PrintableWorksheet";
+import { PrintableDeck } from "@/components/slides/PrintableDeck";
 import { loadWorksheet } from "../../load";
 import { WorksheetActions } from "@/components/WorksheetActions";
 
@@ -34,11 +35,17 @@ async function PrintableSavedWorksheet({ params }: { params: Promise<{ id: strin
           ← Back to worksheet
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <p className="text-sm text-muted">The answer key prints after the worksheet.</p>
-          <WorksheetActions worksheetId={result.id} />
+          <p className="text-sm text-muted">
+            {result.deck ? "Two slides to a page, with speaker notes and answers." : "The answer key prints after the worksheet."}
+          </p>
+          <WorksheetActions worksheetId={result.id} slides={Boolean(result.deck)} />
         </div>
       </div>
-      <PrintableWorksheet worksheet={result.worksheet} meta={result.meta} titleAs="h1" />
+      {result.deck ? (
+        <PrintableDeck deck={result.deck} meta={result.meta} />
+      ) : (
+        <PrintableWorksheet worksheet={result.worksheet} meta={result.meta} titleAs="h1" />
+      )}
     </>
   );
 }

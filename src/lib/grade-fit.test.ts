@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findTopic, grades, worksheetSubjects, subjectsForGrade } from "@/data/curriculum";
-import { resourceKindOrder } from "@/data/resource-kinds";
+import { isWorksheetKind, resourceKindOrder, type WorksheetKind } from "@/data/resource-kinds";
 import { samples } from "@/data/samples";
 import { fixtures } from "./__fixtures__/worksheets";
 import { drawVisual } from "@/components/worksheet/visual-geometry";
@@ -32,7 +32,7 @@ describe("example worksheets", () => {
   it.each(all)("$name is valid, fits its grade and uses a real topic", ({ meta, worksheet }) => {
     const result = parseWorksheet(worksheet);
     if (!("worksheet" in result)) throw new Error(result.problem);
-    expect(checkGradeFit(result.worksheet, meta.grade, meta.kind)).toBeUndefined();
+    expect(checkGradeFit(result.worksheet, meta.grade, meta.kind as WorksheetKind)).toBeUndefined();
     expect(findTopic(meta.grade, meta.subject, meta.topicId)).toBeDefined();
   });
 });
@@ -170,7 +170,7 @@ describe("buildRequest for different grades", () => {
 
   it("lists every resource kind's length for each band", () => {
     for (const band of ["early", "primary", "junior", "intermediate"] as const) {
-      for (const kind of resourceKindOrder) {
+      for (const kind of resourceKindOrder.filter(isWorksheetKind)) {
         const { questions, marks } = bandProfiles[band].size[kind];
         expect(questions[0]).toBeLessThanOrEqual(questions[1]);
         expect(marks[0]).toBeLessThanOrEqual(marks[1]);

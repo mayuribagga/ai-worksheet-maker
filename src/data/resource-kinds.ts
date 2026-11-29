@@ -2,7 +2,14 @@ import type { SubjectId } from "./subjects";
 
 // The kinds of learning resource the site can make for a topic.
 // Every kind comes with an answer key.
-export type ResourceKind = "worksheet" | "practice" | "quiz" | "test" | "notes" | "reading";
+export type ResourceKind = "worksheet" | "practice" | "quiz" | "test" | "notes" | "reading" | "slides";
+
+// Everything except slides is a printable sheet of questions.
+export type WorksheetKind = Exclude<ResourceKind, "slides">;
+
+export function isWorksheetKind(kind: ResourceKind): kind is WorksheetKind {
+  return kind !== "slides";
+}
 
 export type ResourceKindInfo = {
   name: string;
@@ -63,9 +70,19 @@ export const resourceKinds: Record<ResourceKind, ResourceKindInfo> = {
       "(including at least one inference), then one longer response that asks students to support their " +
       "answer with details from the passage.",
   },
+  slides: {
+    name: "Slideshow lesson",
+    description: "A lesson to present: goals, one idea per slide, examples, practice and speaker notes.",
+    recipe:
+      "A slideshow lesson a teacher presents to the class, one idea per slide, in this order: a title slide; " +
+      "learning goals with success criteria; a minds-on question that connects to students' lives; teaching " +
+      "slides (key ideas, vocabulary, a table or comparison, drawings) that build the idea step by step; at " +
+      "least one worked example; practice slides the class does together; a quick check for understanding; " +
+      "and a summary with an exit ticket.",
+  },
 };
 
-export const resourceKindOrder: ResourceKind[] = ["worksheet", "practice", "quiz", "test", "notes", "reading"];
+export const resourceKindOrder: ResourceKind[] = ["worksheet", "slides", "practice", "quiz", "test", "notes", "reading"];
 
 // Reading passages fit language and social sciences topics, not math.
 export function kindsFor(subject: SubjectId): ResourceKind[] {

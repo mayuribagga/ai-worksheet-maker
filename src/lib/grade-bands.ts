@@ -1,4 +1,4 @@
-import type { ResourceKind } from "@/data/resource-kinds";
+import type { WorksheetKind } from "@/data/resource-kinds";
 
 // Worksheets are designed for one of four age groups. Each group sets how
 // long and how hard a worksheet is, how it reads and how it looks, based on
@@ -24,7 +24,9 @@ export type BandProfile = {
   thinking: string;
   design: string;
   // Question count and total marks for each kind of resource.
-  size: Record<ResourceKind, { questions: Range; marks: Range }>;
+  size: Record<WorksheetKind, { questions: Range; marks: Range }>;
+  // Slideshow lessons: how many slides, and how much text on each.
+  slides: { count: Range; pointsPerSlide: number; wordsPerPoint: number; style: string };
   // Words in a reading passage, from shortest to longest.
   passageWords: Range;
   // Most answer lines for a single written answer.
@@ -53,6 +55,13 @@ export const bandProfiles: Record<GradeBand, BandProfile> = {
       notes: { questions: [3, 5], marks: [3, 6] },
       reading: { questions: [5, 7], marks: [6, 10] },
     },
+    slides: {
+      count: [8, 12],
+      pointsPerSlide: 3,
+      wordsPerPoint: 8,
+      style:
+        "Big pictures and drawings on nearly every slide, very few words (a short phrase per point), lots of 'turn and talk', counting, pointing and acting out. Practice is done together as a class.",
+    },
     passageWords: [60, 130],
     maxLines: 2,
     questionTypes:
@@ -76,6 +85,13 @@ export const bandProfiles: Record<GradeBand, BandProfile> = {
       notes: { questions: [4, 5], marks: [4, 8] },
       reading: { questions: [6, 8], marks: [10, 16] },
     },
+    slides: {
+      count: [9, 13],
+      pointsPerSlide: 3,
+      wordsPerPoint: 12,
+      style:
+        "A picture or drawing on most slides and short, simple points. Include a turn-and-talk question and practice the class does together before working alone.",
+    },
     passageWords: [150, 250],
     maxLines: 4,
     questionTypes: "all types; long answers are short paragraphs of at most 5 lines",
@@ -98,6 +114,13 @@ export const bandProfiles: Record<GradeBand, BandProfile> = {
       notes: { questions: [4, 6], marks: [6, 10] },
       reading: { questions: [7, 10], marks: [15, 25] },
     },
+    slides: {
+      count: [10, 15],
+      pointsPerSlide: 4,
+      wordsPerPoint: 18,
+      style:
+        "Clear headings, short points, subject vocabulary with definitions, and drawings, tables or graphs where they carry information. Include a worked example and partner practice.",
+    },
     passageWords: [250, 400],
     maxLines: 8,
     questionTypes: "all types",
@@ -119,6 +142,13 @@ export const bandProfiles: Record<GradeBand, BandProfile> = {
       test: { questions: [14, 20], marks: [35, 50] },
       notes: { questions: [4, 6], marks: [8, 12] },
       reading: { questions: [7, 10], marks: [20, 30] },
+    },
+    slides: {
+      count: [11, 16],
+      pointsPerSlide: 5,
+      wordsPerPoint: 25,
+      style:
+        "Academic and well organized, like a high-school lesson: precise vocabulary, data, sources and comparisons to analyze, worked examples and discussion questions that ask students to justify their thinking.",
     },
     passageWords: [400, 550],
     maxLines: 14,

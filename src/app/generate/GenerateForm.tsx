@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { CheckIcon, SparkleWandIcon, SubjectIcon } from "@/components/Icons";
 import { PrintableWorksheet } from "@/components/PrintableWorksheet";
+import { DeckView } from "@/components/slides/DeckView";
+import { PrintableDeck } from "@/components/slides/PrintableDeck";
 import { Sparkle } from "@/components/Sparkle";
 import { WorksheetActions } from "@/components/WorksheetActions";
 import { WorksheetView } from "@/components/WorksheetView";
@@ -176,7 +178,7 @@ export function GenerateForm({ initial = defaultChoices }: { initial?: FormChoic
               ))}
             </div>
             <p className="text-xs leading-snug text-muted">
-              {resourceKinds[kind].description} Answer key included.
+              {resourceKinds[kind].description} {kind === "slides" ? "Download it as PowerPoint." : "Answer key included."}
             </p>
           </fieldset>
 
@@ -197,13 +199,13 @@ export function GenerateForm({ initial = defaultChoices }: { initial?: FormChoic
             <p role="status" className="sr-only">
               {pending
                 ? `Writing your ${kindName}. This usually takes 20 to 40 seconds.`
-                : state.worksheet
-                  ? `Your ${kindName} is ready: ${state.worksheet.title}.`
+                : state.worksheet || state.deck
+                  ? `Your ${kindName} is ready: ${(state.worksheet ?? state.deck)!.title}.`
                   : ""}
             </p>
           {pending ? (
             <GeneratingSheet />
-          ) : state.worksheet && state.meta ? (
+          ) : (state.worksheet || state.deck) && state.meta ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 {state.savedId ? (
@@ -218,13 +220,19 @@ export function GenerateForm({ initial = defaultChoices }: { initial?: FormChoic
                   </p>
                 ) : (
                   <p className="alert alert-warning">
-                    This worksheet couldn&apos;t be saved, but you can still use it below.
+                    This {state.deck ? "lesson" : "worksheet"} couldn&apos;t be saved, but you can still use it below.
                   </p>
                 )}
-                <WorksheetActions worksheetId={state.savedId} />
+                <WorksheetActions worksheetId={state.savedId} slides={Boolean(state.deck)} />
               </div>
-              {/* A new key for each worksheet resets the answer key switch. */}
-              <WorksheetView key={state.savedId ?? state.worksheet.title} worksheet={state.worksheet} meta={state.meta} />
+              {/* A new key for each one resets the answer key switch or the current slide. */}
+              {state.deck ? (
+                <DeckView key={state.savedId ?? state.deck.title} deck={state.deck} meta={state.meta} />
+              ) : (
+                state.worksheet && (
+                  <WorksheetView key={state.savedId ?? state.worksheet.title} worksheet={state.worksheet} meta={state.meta} />
+                )
+              )}
             </>
           ) : (
             <>
@@ -240,9 +248,13 @@ export function GenerateForm({ initial = defaultChoices }: { initial?: FormChoic
       </div>
 
       {/* The printable version, shown only when printing. */}
-      {state.worksheet && state.meta && !pending && (
+      {state.meta && !pending && (state.worksheet || state.deck) && (
         <div className="hidden print:block">
-          <PrintableWorksheet worksheet={state.worksheet} meta={state.meta} />
+          {state.deck ? (
+            <PrintableDeck deck={state.deck} meta={state.meta} />
+          ) : (
+            state.worksheet && <PrintableWorksheet worksheet={state.worksheet} meta={state.meta} />
+          )}
         </div>
       )}
     </>
@@ -295,8 +307,8 @@ function EmptyPreview() {
       <div className="flex max-w-xs flex-col gap-1">
         <p className="font-display text-xl font-bold text-balance text-ink">Your worksheet will appear here</p>
         <p className="text-sm text-muted">
-          Pick a grade, subject and topic, then choose a worksheet, quiz, test, study notes or
-          reading. Each one has mixed question types and an answer key.
+          Pick a grade, subject and topic, then choose a worksheet, slideshow lesson, quiz, test,
+          study notes or reading. Worksheets come with an answer key; lessons with speaker notes.
         </p>
       </div>
     </div>

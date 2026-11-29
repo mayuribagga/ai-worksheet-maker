@@ -4,6 +4,8 @@ import { Sparkle } from "@/components/Sparkle";
 import { describeTopic, type SubjectId } from "@/data/curriculum";
 import { isResourceKind } from "@/data/resource-kinds";
 import { createClient } from "@/lib/supabase/server";
+import { deckContext } from "@/components/slides/DeckView";
+import { parseDeck } from "@/lib/deck";
 import { parseWorksheet } from "@/lib/worksheet";
 import { WorksheetBrowser, type SavedItem } from "./WorksheetBrowser";
 
@@ -43,7 +45,9 @@ export async function WorksheetList() {
 
   // Topic names are looked up here, so the curriculum data stays on the server.
   const items: SavedItem[] = worksheets.map((row) => {
-    const parsed = parseWorksheet(row.content);
+    const slides = row.style_id === "slides";
+    const parsed = slides ? undefined : parseWorksheet(row.content);
+    const parsedDeck = slides ? parseDeck(row.content) : undefined;
     return {
       id: row.id,
       title: row.title,
@@ -52,7 +56,11 @@ export async function WorksheetList() {
       kind: isResourceKind(row.style_id) ? row.style_id : "worksheet",
       createdAt: row.created_at,
       description: describeTopic(row.grade, row.subject, row.topic_id),
-      worksheet: "worksheet" in parsed ? parsed.worksheet : null,
+      worksheet: parsed && "worksheet" in parsed ? parsed.worksheet : null,
+      deck:
+        parsedDeck && "deck" in parsedDeck
+          ? { deck: parsedDeck.deck, context: deckContext({ grade: row.grade, subject: row.subject as SubjectId, topicId: row.topic_id }) }
+          : null,
     };
   });
 

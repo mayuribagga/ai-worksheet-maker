@@ -5,10 +5,13 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useId, useMemo } from "react";
 import { TopicTags } from "@/components/TopicTags";
 import { WorksheetThumbnail } from "@/components/WorksheetThumbnail";
+import { DeckThumbnail } from "@/components/slides/DeckThumbnail";
+import type { DeckContext } from "@/components/slides/SlideView";
 import type { TopicDescription } from "@/data/curriculum";
 import { isResourceKind, resourceKindOrder, resourceKinds, type ResourceKind } from "@/data/resource-kinds";
 import { worksheetSubjects, type SubjectId } from "@/data/subjects";
 import { subjectStyles } from "@/lib/subjects";
+import type { Deck } from "@/lib/deck";
 import type { Worksheet } from "@/lib/worksheet";
 
 export type SavedItem = {
@@ -20,6 +23,7 @@ export type SavedItem = {
   createdAt: string;
   description: TopicDescription;
   worksheet: Worksheet | null;
+  deck: { deck: Deck; context: DeckContext } | null;
 };
 
 const dateFormat = new Intl.DateTimeFormat("en-CA", {
@@ -172,6 +176,10 @@ export function WorksheetBrowser({ items }: { items: SavedItem[] }) {
                   {item.worksheet ? (
                     <div className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-[-0.6deg]">
                       <WorksheetThumbnail worksheet={item.worksheet} />
+                    </div>
+                  ) : item.deck ? (
+                    <div className="transition-transform duration-300 group-hover:-translate-y-1">
+                      <DeckThumbnail deck={item.deck.deck} context={item.deck.context} />
                     </div>
                   ) : (
                     <div className="aspect-[8.5/11] rounded-lg bg-white" />

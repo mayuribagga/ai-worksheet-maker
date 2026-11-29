@@ -52,6 +52,7 @@ const frenchKindNames: Record<ResourceKind, string> = {
   test: "Évaluation de fin d'unité",
   notes: "Notes d'étude",
   reading: "Compréhension de lecture",
+  slides: "Diaporama",
 };
 
 // The kind of resource, as printed on the sheet.

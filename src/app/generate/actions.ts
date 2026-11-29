@@ -2,7 +2,9 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import { findTopic, worksheetSubjects, type SubjectId } from "@/data/curriculum";
-import { isResourceKind, kindsFor, type ResourceKind } from "@/data/resource-kinds";
+import { isResourceKind, isWorksheetKind, kindsFor, resourceKinds, type ResourceKind } from "@/data/resource-kinds";
+import { checkDeck, deckJsonSchema, parseDeck, type Deck } from "@/lib/deck";
+import { buildDeckRequest, slideGuide } from "@/lib/deck-prompt";
 import { DAILY_LIMIT_ENABLED } from "@/lib/limits";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -17,6 +19,7 @@ import { buildRequest, styleGuide } from "@/lib/worksheet-prompt";
 
 export type GenerateState = {
   worksheet?: Worksheet;
+  deck?: Deck;
   meta?: WorksheetMeta;
   savedId?: string;
   saveFailed?: boolean;
@@ -71,104 +74,72 @@ export async function generateWorksheet(
     remainingToday = data;
   }
 
-  const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
   const meta: WorksheetMeta = { grade, subject, topicId: topic.id, kind, focus };
-  const messages: Anthropic.MessageParam[] = [
-    { role: "user", content: buildRequest({ grade, subject, topic, kind, focus }) },
-  ];
 
   try {
-    let problem = "";
-
-    // Ask Claude and check the reply. If it isn't usable, tell Claude what was
-    // wrong and let it fix it once.
-    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-      const message = await anthropic.messages.create({
-        model: process.env.WORKSHEET_MODEL ?? "claude-haiku-5-5",
-        max_tokens: 12000,
-        system: styleGuide,
-        tools: [
-          {
-            name: "save_worksheet",
-            description: "Save the finished resource.",
-            input_schema: worksheetJsonSchema() as Anthropic.Tool.InputSchema,
+    // Slideshow lessons and worksheets each have their own instructions,
+    // shape and checks; everything else works the same way.
+    const result = isWorksheetKind(kind)
+      ? await askClaude({
+          system: styleGuide,
+          request: buildRequest({ grade, subject, topic, kind, focus }),
+          tool: "save_worksheet",
+          schema: worksheetJsonSchema(),
+          check: (input) => {
+            const parsed = parseWorksheet(input);
+            if (!("worksheet" in parsed)) return { problem: parsed.problem };
+            const problem = checkResourceKind(kind, parsed.worksheet) ?? checkGradeFit(parsed.worksheet, grade, kind);
+            return problem ? { problem } : { value: { worksheet: parsed.worksheet } };
           },
-        ],
-        // Forces Claude to reply by calling the tool, so we always get structured data.
-        tool_choice: { type: "tool", name: "save_worksheet" },
-        messages,
-      });
-
-      const toolUse = message.content.find((block) => block.type === "tool_use");
-      const result = parseWorksheet(toolUse?.input);
-      problem =
-        "worksheet" in result
-          ? (checkResourceKind(kind, result.worksheet) ?? checkGradeFit(result.worksheet, grade, kind) ?? "")
-          : result.problem;
-      if (message.stop_reason === "max_tokens") {
-        problem = "The resource was too long and got cut off. Make it a little shorter.";
-      }
-
-      if ("worksheet" in result && !problem) {
-        // Save it to the signed-in user's worksheets. user_id is filled in by
-        // the database, and row-level security makes sure it's theirs.
-        const { data: saved, error: saveError } = await supabase
-          .from("worksheets")
-          .insert({
-            title: result.worksheet.title,
-            grade,
-            subject,
-            topic_id: topic.id,
-            style_id: kind,
-            content: result.worksheet,
-          })
-          .select("id")
-          .single();
-
-        if (saveError) {
-          // Still show the worksheet, just let the user know it wasn't saved.
-          // The error's fields are logged one by one, since the dev log shows
-          // the whole object as {}.
-          console.error(
-            `Saving the worksheet failed: ${saveError.code} ${saveError.message}` +
-              (saveError.code === "23514"
-                ? ` (the database doesn't accept "${subject}" yet: run the latest files in supabase/migrations)`
-                : ""),
-          );
-        }
-
-        return {
-          worksheet: result.worksheet,
-          meta,
-          savedId: saved?.id,
-          saveFailed: Boolean(saveError),
-          remainingToday,
-        };
-      }
-
-      console.warn(`Worksheet attempt ${attempt} was invalid:`, problem);
-      if (toolUse) {
-        messages.push(
-          { role: "assistant", content: message.content },
-          {
-            role: "user",
-            content: [
-              {
-                type: "tool_result",
-                tool_use_id: toolUse.id,
-                is_error: true,
-                content: `This can't be used yet: ${problem}\nPlease fix it and call save_worksheet again with the whole resource.`,
-              },
-            ],
+        })
+      : await askClaude({
+          system: slideGuide,
+          request: buildDeckRequest({ grade, subject, topic, focus }),
+          tool: "save_slides",
+          schema: deckJsonSchema(),
+          check: (input) => {
+            const parsed = parseDeck(input);
+            if (!("deck" in parsed)) return { problem: parsed.problem };
+            const problem = checkDeck(parsed.deck, grade);
+            return problem ? { problem } : { value: { deck: parsed.deck } };
           },
-        );
-      }
+        });
+
+    if (!result) {
+      return { error: `The ${resourceKinds[kind].name.toLowerCase()} didn't come out right. Please try again.` };
     }
 
-    console.error("Worksheet still invalid after retrying:", problem);
-    return { error: "The worksheet didn't come out right. Please try again." };
+    const content = "worksheet" in result ? result.worksheet : result.deck;
+    // Save it to the signed-in user's worksheets. user_id is filled in by
+    // the database, and row-level security makes sure it's theirs.
+    const { data: saved, error: saveError } = await supabase
+      .from("worksheets")
+      .insert({
+        title: content.title,
+        grade,
+        subject,
+        topic_id: topic.id,
+        style_id: kind,
+        content,
+      })
+      .select("id")
+      .single();
+
+    if (saveError) {
+      // Still show the resource, just let the user know it wasn't saved.
+      // The error's fields are logged one by one, since the dev log shows
+      // the whole object as {}.
+      console.error(
+        `Saving the ${kind} failed: ${saveError.code} ${saveError.message}` +
+          (saveError.code === "23514"
+            ? ` (the database doesn't accept "${subject}" yet: run the latest files in supabase/migrations)`
+            : ""),
+      );
+    }
+
+    return { ...result, meta, savedId: saved?.id, saveFailed: Boolean(saveError), remainingToday };
   } catch (error) {
-    console.error("Worksheet generation failed:", error);
+    console.error("Generation failed:", error);
 
     if (error instanceof Anthropic.AuthenticationError) {
       return { error: "The Claude API key in .env.local isn't valid." };
@@ -176,6 +147,68 @@ export async function generateWorksheet(
     if (error instanceof Anthropic.APIError) {
       return { error: `Claude API error: ${error.message}` };
     }
-    return { error: "Something went wrong making the worksheet. Please try again." };
+    return { error: "Something went wrong making it. Please try again." };
   }
+}
+
+// Asks Claude for a resource through a tool, checks the reply, and if it
+// isn't usable, tells Claude what was wrong and lets it fix it. Returns
+// undefined if it still isn't right after the last attempt.
+async function askClaude<T>(options: {
+  system: string;
+  request: string;
+  tool: string;
+  schema: object;
+  check: (input: unknown) => { value: T } | { problem: string };
+}): Promise<T | undefined> {
+  const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
+  const messages: Anthropic.MessageParam[] = [{ role: "user", content: options.request }];
+  let problem = "";
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    const message = await anthropic.messages.create({
+      model: process.env.WORKSHEET_MODEL ?? "claude-haiku-5-5",
+      max_tokens: 12000,
+      system: options.system,
+      tools: [
+        {
+          name: options.tool,
+          description: "Save the finished resource.",
+          input_schema: options.schema as Anthropic.Tool.InputSchema,
+        },
+      ],
+      // Forces Claude to reply by calling the tool, so we always get structured data.
+      tool_choice: { type: "tool", name: options.tool },
+      messages,
+    });
+
+    const toolUse = message.content.find((block) => block.type === "tool_use");
+    const result = options.check(toolUse?.input);
+    problem = "problem" in result ? result.problem : "";
+    if (message.stop_reason === "max_tokens") {
+      problem = "The resource was too long and got cut off. Make it a little shorter.";
+    }
+    if ("value" in result && !problem) return result.value;
+
+    console.warn(`Attempt ${attempt} (${options.tool}) was invalid:`, problem);
+    if (toolUse) {
+      messages.push(
+        { role: "assistant", content: message.content },
+        {
+          role: "user",
+          content: [
+            {
+              type: "tool_result",
+              tool_use_id: toolUse.id,
+              is_error: true,
+              content: `This can't be used yet: ${problem}\nPlease fix it and call ${options.tool} again with the whole resource.`,
+            },
+          ],
+        },
+      );
+    }
+  }
+
+  console.error(`Still invalid after retrying (${options.tool}):`, problem);
+  return undefined;
 }

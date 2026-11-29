@@ -4,7 +4,7 @@ import { loadWorksheet } from "../../load";
 
 // Downloads a saved worksheet as a PDF file, with its answer key.
 // Row-level security means people can only download their own worksheets.
-export async function GET(_request: Request, { params }: RouteContext<"/worksheets/[id]/pdf">) {
+export async function GET(request: Request, { params }: RouteContext<"/worksheets/[id]/pdf">) {
   const { id } = await params;
   const result = await loadWorksheet(id);
   if (result.status === "not-found") {
@@ -12,6 +12,10 @@ export async function GET(_request: Request, { params }: RouteContext<"/workshee
   }
   if (result.status === "invalid") {
     return new Response("This worksheet's saved data is damaged.", { status: 422 });
+  }
+  if (result.deck) {
+    // Slideshow lessons download as PowerPoint files.
+    return Response.redirect(new URL(`/worksheets/${id}/pptx`, request.url), 303);
   }
 
   const pdf = await renderToBuffer(<WorksheetPdf worksheet={result.worksheet} meta={result.meta} />);

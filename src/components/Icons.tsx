@@ -136,6 +136,13 @@ export function SubjectIcon({ subject, className }: IconProps & { subject: Subje
 // One icon per kind of resource, for the library's resource cards.
 export function KindIcon({ kind, className }: IconProps & { kind: ResourceKind }) {
   switch (kind) {
+    case "slides":
+      return (
+        <Svg className={className}>
+          <path d="M3.5 4.5h17v11h-17z" />
+          <path d="M12 15.5v4M8.5 19.5h7M9.5 8.5l4 2-4 2z" />
+        </Svg>
+      );
     case "worksheet":
       return (
         <Svg className={className}>
