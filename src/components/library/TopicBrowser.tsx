@@ -140,10 +140,15 @@ function TopicCard({
   made: number;
   open: boolean;
 }) {
+  const lang = subject === "french-immersion" ? "fr" : undefined;
   return (
-    <article className="group/card flex h-full flex-col rounded-2xl border-2 border-line bg-white transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-lilac hover:shadow-[0_5px_0_0_var(--color-lilac)]">
+    <article
+      className="group/card flex h-full flex-col rounded-2xl border-2 border-line bg-white transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-lilac hover:shadow-[0_5px_0_0_var(--color-lilac)]"
+    >
       <div className="flex items-start justify-between gap-3 px-5 pt-4">
-        <h3 className="font-display text-lg leading-snug font-bold text-ink">
+        {/* French Immersion topics are written in French, so screen readers
+            switch to a French voice for them. */}
+        <h3 lang={lang} className="font-display text-lg leading-snug font-bold text-ink">
           <Link href={libraryHref(grade, subject, id)} className="hover:underline">
             {name}
           </Link>
@@ -167,7 +172,7 @@ function TopicCard({
           </span>
           {subtopics.length} subtopics
         </summary>
-        <ul className="mt-1 mb-2 flex flex-col gap-1 border-l-2 border-lilac pl-3 text-sm text-text">
+        <ul lang={lang} className="mt-1 mb-2 flex flex-col gap-1 border-l-2 border-lilac pl-3 text-sm text-text">
           {subtopics.map((sub) => (
             <li key={sub}>{sub}</li>
           ))}

@@ -92,7 +92,11 @@ export function LibrarySearch({ entries }: { entries: SearchEntry[] }) {
         </div>
       </div>
 
-      <div aria-live="polite">
+      {/* Always present, so screen readers announce each new count. */}
+      <p role="status" className="sr-only">
+        {filtering ? (results.length === 1 ? "1 topic found" : `${results.length} topics found`) : ""}
+      </p>
+      <div>
         {filtering &&
           (results.length === 0 ? (
             <p className="rounded-2xl border-2 border-dashed border-lilac px-5 py-6 text-center text-muted">
@@ -114,7 +118,12 @@ export function LibrarySearch({ entries }: { entries: SearchEntry[] }) {
                       <span className="text-xs text-muted">
                         Grade {e.grade} {subjectStyles[e.subject].short}, {e.strand}
                       </span>
-                      <span className="font-display text-lg leading-snug font-bold text-ink">{e.name}</span>
+                      <span
+                        lang={e.subject === "french-immersion" ? "fr" : undefined}
+                        className="font-display text-lg leading-snug font-bold text-ink"
+                      >
+                        {e.name}
+                      </span>
                       <span className="line-clamp-1 text-sm text-muted">{e.subtopics.join(", ")}</span>
                     </Link>
                   </li>

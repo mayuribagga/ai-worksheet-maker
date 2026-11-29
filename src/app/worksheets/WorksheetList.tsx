@@ -1,18 +1,13 @@
 import Link from "next/link";
 import { PlusIcon } from "@/components/Icons";
 import { Sparkle } from "@/components/Sparkle";
-import { TopicTags } from "@/components/TopicTags";
-import { WorksheetThumbnail } from "@/components/WorksheetThumbnail";
 import { describeTopic, type SubjectId } from "@/data/curriculum";
+import { isResourceKind } from "@/data/resource-kinds";
 import { createClient } from "@/lib/supabase/server";
 import { parseWorksheet } from "@/lib/worksheet";
+import { WorksheetBrowser, type SavedItem } from "./WorksheetBrowser";
 
-const dateFormat = new Intl.DateTimeFormat("en-CA", {
-  dateStyle: "medium",
-  timeZone: "America/Toronto",
-});
-
-// Lists the signed-in user's saved worksheets, newest first.
+// Lists the signed-in user's saved worksheets, newest first, with filters.
 export async function WorksheetList() {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
@@ -30,7 +25,7 @@ export async function WorksheetList() {
   // Row-level security means this only ever returns the user's own worksheets.
   const { data: worksheets, error } = await supabase
     .from("worksheets")
-    .select("id, title, grade, subject, topic_id, content, created_at")
+    .select("id, title, grade, subject, topic_id, style_id, content, created_at")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -46,51 +41,22 @@ export async function WorksheetList() {
     return <EmptyState />;
   }
 
-  return (
-    <>
-      <p className="-mt-2 text-sm text-muted">
-        {worksheets.length === 1 ? "1 saved worksheet" : `${worksheets.length} saved worksheets`}
-      </p>
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {worksheets.map((worksheet) => {
-          const parsed = parseWorksheet(worksheet.content);
-          const description = describeTopic(worksheet.grade, worksheet.subject, worksheet.topic_id);
-          return (
-            <li key={worksheet.id}>
-              <Link
-                href={`/worksheets/${worksheet.id}`}
-                className="card card-link group flex h-full flex-col overflow-hidden"
-              >
-                <div className="dotted bg-paper px-8 pt-6">
-                  {"worksheet" in parsed ? (
-                    <div className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-[-0.6deg]">
-                      <WorksheetThumbnail worksheet={parsed.worksheet} />
-                    </div>
-                  ) : (
-                    <div className="aspect-[8.5/11] rounded-lg bg-white" />
-                  )}
-                </div>
-                <div className="flex flex-1 flex-col gap-2 border-t-2 border-line p-4">
-                  <TopicTags
-                    subject={worksheet.subject as SubjectId}
-                    description={description}
-                    size="sm"
-                  />
-                  <h2 className="font-display text-lg leading-snug font-bold text-ink">
-                    {worksheet.title}
-                  </h2>
-                  <p className="mt-auto flex justify-between gap-2 text-xs text-muted">
-                    <span className="truncate">{description.topicName}</span>
-                    <span className="shrink-0">{dateFormat.format(new Date(worksheet.created_at))}</span>
-                  </p>
-                </div>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </>
-  );
+  // Topic names are looked up here, so the curriculum data stays on the server.
+  const items: SavedItem[] = worksheets.map((row) => {
+    const parsed = parseWorksheet(row.content);
+    return {
+      id: row.id,
+      title: row.title,
+      grade: row.grade,
+      subject: row.subject as SubjectId,
+      kind: isResourceKind(row.style_id) ? row.style_id : "worksheet",
+      createdAt: row.created_at,
+      description: describeTopic(row.grade, row.subject, row.topic_id),
+      worksheet: "worksheet" in parsed ? parsed.worksheet : null,
+    };
+  });
+
+  return <WorksheetBrowser items={items} />;
 }
 
 function EmptyState() {

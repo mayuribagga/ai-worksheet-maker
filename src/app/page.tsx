@@ -9,6 +9,7 @@ import { subjectNames, subjectSummaries } from "@/data/curriculum";
 import { featuredResources } from "@/data/resources";
 import { samples } from "@/data/samples";
 import { subjectStyles } from "@/lib/subjects";
+import { DAILY_LIMIT, DAILY_LIMIT_ENABLED } from "@/lib/limits";
 
 const steps = [
   {
@@ -183,7 +184,11 @@ export default function Home() {
           <h2 className="font-display text-[clamp(1.9rem,1.4rem+1.8vw,2.6rem)] leading-tight font-bold text-white">
             Your next worksheet is a minute away
           </h2>
-          <p className="max-w-md text-lilac">Up to 10 worksheets a day, each one saved to your account.</p>
+          <p className="max-w-md text-white">
+            {DAILY_LIMIT_ENABLED
+              ? `Up to ${DAILY_LIMIT} worksheets a day, each one saved to your account.`
+              : "Every worksheet you make is saved to your account."}
+          </p>
           <Link
             href="/generate"
             className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-display text-lg font-medium text-ink shadow-[0_4px_0_0_var(--color-lilac)] transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-[0_5px_0_0_var(--color-blush)] active:translate-y-1 active:shadow-none"

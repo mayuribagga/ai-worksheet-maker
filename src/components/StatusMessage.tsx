@@ -7,12 +7,12 @@ export async function StatusMessage({ searchParams }: { searchParams: StatusSear
   return (
     <>
       {error && (
-        <p className="alert alert-error">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}
       {message && (
-        <p className="alert alert-success">
+        <p role="status" className="alert alert-success">
           {message}
         </p>
       )}

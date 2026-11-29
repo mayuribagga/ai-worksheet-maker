@@ -19,11 +19,11 @@ import {
 import { generateHref } from "@/data/links";
 import { kindsFor, resourceKinds, type ResourceKind } from "@/data/resource-kinds";
 import { subjectStyles } from "@/lib/subjects";
+import { DAILY_LIMIT } from "@/lib/limits";
 import { generateWorksheet, type GenerateState } from "./actions";
 import { defaultChoices, type FormChoices } from "./choices";
 
 const initialState: GenerateState = {};
-const DAILY_LIMIT = 10; // Matches the limit in supabase/migrations/0003.
 
 export function GenerateForm({ initial = defaultChoices }: { initial?: FormChoices }) {
   const [state, formAction, pending] = useActionState(generateWorksheet, initialState);
@@ -192,7 +192,15 @@ export function GenerateForm({ initial = defaultChoices }: { initial?: FormChoic
           </div>
         </form>
 
-        <section aria-live="polite" aria-busy={pending} className="flex min-w-0 flex-col gap-4">
+        <section aria-label="Your worksheet" aria-busy={pending} className="flex min-w-0 flex-col gap-4">
+            {/* A short message for screen readers, instead of reading out the whole worksheet. */}
+            <p role="status" className="sr-only">
+              {pending
+                ? `Writing your ${kindName}. This usually takes 20 to 40 seconds.`
+                : state.worksheet
+                  ? `Your ${kindName} is ready: ${state.worksheet.title}.`
+                  : ""}
+            </p>
           {pending ? (
             <GeneratingSheet />
           ) : state.worksheet && state.meta ? (
@@ -220,7 +228,11 @@ export function GenerateForm({ initial = defaultChoices }: { initial?: FormChoic
             </>
           ) : (
             <>
-              {state.error && <p className="alert alert-error">{state.error}</p>}
+              {state.error && (
+                  <p role="alert" className="alert alert-error">
+                    {state.error}
+                  </p>
+                )}
               <EmptyPreview />
             </>
           )}

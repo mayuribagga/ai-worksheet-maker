@@ -18,15 +18,17 @@ export function AccountMenu({ email, name }: { email: string; name: string }) {
         type="button"
         aria-expanded={open}
         aria-controls="account-menu"
-        aria-label={`Account menu for ${email}`}
         onClick={() => setOpen(!open)}
         className="group flex items-center gap-2 rounded-full p-0.5 pr-1 text-ink transition-colors hover:bg-paper sm:pr-3"
       >
-        <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-lilac bg-lilac/60 font-display text-base font-bold uppercase transition-colors group-hover:border-violet group-aria-expanded:border-violet">
+        {/* The button's name is "Account menu" plus the email, matching what's
+            visible (WCAG 2.5.3); the initial is decoration. */}
+        <span className="sr-only">Account menu, </span>
+        <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-lilac bg-lilac/60 font-display text-base font-bold uppercase transition-colors group-hover:border-violet group-aria-expanded:border-violet">
           {name[0]}
         </span>
         {/* The email shows beside the circle, except on very narrow phones. */}
-        <span className="hidden max-w-56 truncate text-sm sm:inline">{email}</span>
+        <span className="sr-only max-w-56 truncate text-sm sm:not-sr-only">{email}</span>
         <span aria-hidden className="hidden text-xs text-muted sm:inline">
           ▾
         </span>

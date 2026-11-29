@@ -45,12 +45,15 @@ export function AuthForm({ action, submitLabel, pendingLabel, isNewPassword = fa
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          aria-describedby={isNewPassword ? "password-rules" : undefined}
           className={inputClass}
         />
       </label>
 
-      {isNewPassword && password.length > 0 && (
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm" aria-live="polite">
+      {/* The rules show from the start and are read out with the password
+          field, so nobody has to guess them. */}
+      {isNewPassword && (
+        <ul id="password-rules" className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
           {passwordRules.map((rule) => {
             const met = rule.test(password);
             return (
@@ -65,7 +68,7 @@ export function AuthForm({ action, submitLabel, pendingLabel, isNewPassword = fa
                   {met && <CheckIcon className="h-2.5 w-2.5" />}
                 </span>
                 {rule.label}
-                <span className="sr-only">{met ? "(done)" : "(not yet)"}</span>
+                {password.length > 0 && <span className="sr-only">{met ? "(done)" : "(not yet)"}</span>}
               </li>
             );
           })}

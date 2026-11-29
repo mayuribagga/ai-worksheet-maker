@@ -60,6 +60,8 @@ export default async function TopicPage({ params }: PageProps<"/library/[grade]/
   const style = subjectStyles[subject];
   const { previous, next } = neighbours(grade, subject, topic.id);
   const products = resourcesFor(grade, subject, topic.id);
+  // French Immersion topics are written in French.
+  const lang = subject === "french-immersion" ? "fr" : undefined;
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-5 py-10 sm:px-6">
@@ -80,7 +82,9 @@ export default async function TopicPage({ params }: PageProps<"/library/[grade]/
             <p className="text-sm text-muted">
               Grade {grade} {subjectNames[subject]}, {topic.strand}
             </p>
-            <h1 className="page-title">{topic.name}</h1>
+            <h1 lang={lang} className="page-title">
+              {topic.name}
+            </h1>
           </div>
         </div>
       </div>
@@ -96,7 +100,9 @@ export default async function TopicPage({ params }: PageProps<"/library/[grade]/
                   href={generateHref({ grade, subject, topicId: topic.id, focus: sub })}
                   className="group flex items-start justify-between gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-paper"
                 >
-                  <span className="text-text">{sub}</span>
+                  <span lang={lang} className="text-text">
+                    {sub}
+                  </span>
                   <span className="shrink-0 pt-0.5 text-xs text-muted transition-opacity lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-visible:opacity-100">
                     Practise this
                   </span>
