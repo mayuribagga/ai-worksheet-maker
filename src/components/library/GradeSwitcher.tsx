@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { grades, libraryHref, subjectsForGrade } from "@/data/curriculum";
 
-// A row of grade numbers for jumping between grades. On a subject page, it
-// keeps the subject when that grade has it, and goes to the grade otherwise.
+// On a subject page, keep the subject if that grade has it.
 export function GradeSwitcher({ current, subject }: { current: number; subject?: string }) {
   return (
     <nav aria-label="Grades" className="flex flex-wrap items-center gap-1.5">

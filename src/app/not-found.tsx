@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-// Shown for pages that don't exist, like a mistyped address.
 export default function NotFound() {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-4 px-5 py-20 text-center">

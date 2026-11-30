@@ -2,7 +2,6 @@
 
 import { useFormStatus } from "react-dom";
 
-// Asks before deleting, since a deleted worksheet can't be recovered.
 export function DeleteButton() {
   const { pending } = useFormStatus();
 

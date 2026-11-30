@@ -1,8 +1,6 @@
 import type { WorksheetKind } from "@/data/resource-kinds";
 
-// Worksheets are designed for one of four age groups. Each group sets how
-// long and how hard a worksheet is, how it reads and how it looks, based on
-// what Ontario classrooms (and the worksheets Mayuri uses) expect at that age.
+// Four age groups, each setting length, difficulty, reading level and layout.
 
 export type GradeBand = "early" | "primary" | "junior" | "intermediate";
 
@@ -23,15 +21,11 @@ export type BandProfile = {
   instructions: string;
   thinking: string;
   design: string;
-  // Question count and total marks for each kind of resource.
   size: Record<WorksheetKind, { questions: Range; marks: Range }>;
-  // Slideshow lessons: how many slides, and how much text on each.
   slides: { count: Range; pointsPerSlide: number; wordsPerPoint: number; style: string };
-  // Words in a reading passage, from shortest to longest.
   passageWords: Range;
   // Most answer lines for a single written answer.
   maxLines: number;
-  // Question types that suit the age group.
   questionTypes: string;
 };
 

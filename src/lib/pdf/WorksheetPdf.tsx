@@ -34,12 +34,8 @@ import {
   type WorksheetMeta,
 } from "@/lib/worksheet";
 
-// A worksheet as a real PDF document (not a picture of the web page):
-// Letter size, the brand header and page numbers on every page, questions
-// kept whole across page breaks, then the answer key starting on a new page.
-//
 // Fonts are embedded so French accents print the same everywhere. Noto Sans
-// Math fills in symbols the brand fonts don't have (≈, →, √, π, ≤, ≥).
+// Math covers symbols the brand fonts lack (≈, →, √, π, ≤, ≥).
 
 const fontDir = path.join(process.cwd(), "src/assets/fonts");
 Font.register({
@@ -63,8 +59,7 @@ Font.registerHyphenationCallback((word) => [word]);
 const logoPath = path.join(process.cwd(), "public", brand.logoHorizontalSrc);
 const pictureFile = (name: PictureName) => path.join(process.cwd(), "public", picturePath(name));
 
-// How the PDF looks for each age group, matching the web version: bigger type,
-// handwriting lines and answer boxes for Grades 1 and 2, a denser page for 7 and 8.
+// Matches the web version's per-grade look.
 type PdfLook = { fontSize: number; line: number; handwriting: boolean; boxes: boolean; big: boolean; gap: number; work: number };
 const pdfLooks: Record<GradeBand, PdfLook> = {
   early: { fontSize: 13.5, line: 34, handwriting: true, boxes: true, big: true, gap: 16, work: 80 },
@@ -141,7 +136,7 @@ const s = StyleSheet.create({
 
 export function WorksheetPdf({ worksheet, meta }: { worksheet: Worksheet; meta: WorksheetMeta }) {
   const description = describeTopic(meta.grade, meta.subject, meta.topicId);
-  const lang = sheetLanguage(meta.subject);
+  const lang = sheetLanguage(meta.subject, meta.language);
   const labels = labelsFor(lang);
   const kindName = kindLabel(meta.kind, lang);
   const look = pdfLooks[gradeBand(meta.grade)];
@@ -164,7 +159,6 @@ export function WorksheetPdf({ worksheet, meta }: { worksheet: Worksheet; meta: 
   );
 }
 
-// The header and footer repeated on every page.
 function PageChrome({ description, label, labels }: { description: TopicDescription; label: string; labels: SheetLabels }) {
   return (
     <>
@@ -240,7 +234,7 @@ function Body({
   showAnswers: boolean;
   look: PdfLook;
 }) {
-  // Questions are numbered across sections: where each section starts.
+  // Questions are numbered across sections.
   const starts = worksheet.sections.map((_, i) =>
     worksheet.sections.slice(0, i).reduce((n, sec) => n + sec.questions.length, 1),
   );
@@ -277,7 +271,6 @@ function Body({
         return (
           <View key={i}>
             {section.layout === "cards" ? (
-              // Short tasks in boxes, two to a row.
               <>
                 <View wrap={false}>
                   {header}
@@ -320,7 +313,7 @@ function Body({
   );
 }
 
-// One numbered question with its marks. A question is never split across pages.
+// A question is never split across pages.
 function QuestionRow({
   number,
   question,
@@ -340,7 +333,6 @@ function QuestionRow({
   return (
     <View style={[s.question, { marginBottom: look.gap }, cardStyle]} wrap={false}>
       {look.big ? (
-        // Young students get their question numbers in a circle.
         <View style={{ width: 28 }}>
           <View style={{ width: 21, height: 21, borderRadius: 10.5, backgroundColor: "#f3dcf9", alignItems: "center", justifyContent: "center" }}>
             <Text style={{ fontFamily: display, fontWeight: 700, color: ink, fontSize: 11, lineHeight: 1 }}>{number}</Text>
@@ -457,7 +449,6 @@ function StimulusBlock({ stimulus }: { stimulus: Stimulus }) {
 const letters = ["A", "B", "C", "D"];
 const blank = "_______________";
 
-// Text with ___ shown as a line to write on, or with the answer filled in.
 function WithBlanks({ value, answers }: { value: string; answers?: string[] }) {
   const parts = splitBlanks(value);
   return (
@@ -492,7 +483,6 @@ function QuestionBlock({
   look: PdfLook;
   card: boolean;
 }) {
-  // A drawing that goes with the question, shown under its prompt.
   const visual = question.visual && <VisualPdf visual={question.visual} big={look.big} maxWidth={card ? 215 : 470} />;
   switch (question.type) {
     case "multiple-choice":
@@ -634,7 +624,6 @@ function QuestionBlock({
   }
 }
 
-// Working space for math, as light graph paper.
 function GraphPaper({ width, height }: { width: number; height: number }) {
   const step = 12;
   return (
@@ -649,8 +638,7 @@ function GraphPaper({ width, height }: { width: number; height: number }) {
   );
 }
 
-// A line to write on. Young students get handwriting lines: a light top line,
-// a dashed middle line and a darker base line.
+// Handwriting lines: light top line, dashed middle, darker base line.
 function WriteLine({ look }: { look: PdfLook }) {
   if (!look.handwriting) return <View style={[s.writeLine, { height: look.line }]} />;
   const w = 470;
@@ -663,7 +651,6 @@ function WriteLine({ look }: { look: PdfLook }) {
   );
 }
 
-// Fill-in-the-blank with boxes to write in, for Grades 1 and 2.
 function BoxedBlanks({ value, answers }: { value: string; answers?: string[] }) {
   const parts = splitBlanks(value);
   return (
@@ -689,7 +676,6 @@ function BoxedBlanks({ value, answers }: { value: string; answers?: string[] }) 
   );
 }
 
-// A worksheet drawing in the PDF, from the same shapes as the web version.
 function VisualPdf({ visual, big = false, maxWidth = 470 }: { visual: Visual; big?: boolean; maxWidth?: number }) {
   if (visual.kind === "pictures") {
     const size = big ? 24 : 18;

@@ -13,7 +13,6 @@ const perks = [
   "Print-ready, with an answer key",
 ];
 
-// Sign in and sign up: the form beside a panel about what an account gives you.
 export function AuthLayout({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="mx-auto grid w-full max-w-5xl flex-1 items-stretch gap-0 px-5 py-10 sm:px-6 lg:grid-cols-2 lg:py-16">

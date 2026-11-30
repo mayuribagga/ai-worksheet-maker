@@ -17,8 +17,6 @@ function normalize(text: string) {
     .toLowerCase();
 }
 
-// Search every topic in the library by name, strand or subtopic, with
-// optional subject and grade filters.
 export function LibrarySearch({ entries }: { entries: SearchEntry[] }) {
   const [query, setQuery] = useState("");
   const [subject, setSubject] = useState<SubjectId | "all">("all");
@@ -26,7 +24,6 @@ export function LibrarySearch({ entries }: { entries: SearchEntry[] }) {
   const deferredQuery = useDeferredValue(query);
   const inputId = useId();
 
-  // Search text for each topic, worked out once.
   const haystacks = useMemo(
     () =>
       entries.map((e) => ({
@@ -92,7 +89,7 @@ export function LibrarySearch({ entries }: { entries: SearchEntry[] }) {
         </div>
       </div>
 
-      {/* Always present, so screen readers announce each new count. */}
+      {/* Always rendered so screen readers announce each new count. */}
       <p role="status" className="sr-only">
         {filtering ? (results.length === 1 ? "1 topic found" : `${results.length} topics found`) : ""}
       </p>

@@ -10,9 +10,7 @@ import type { Worksheet, WorksheetMeta } from "@/lib/worksheet";
 import { findEditProblem, tidyWorksheet } from "@/lib/worksheet-edit";
 import { WorksheetEditor } from "./WorksheetEditor";
 
-// A worksheet that can be edited before it's downloaded or printed. Saved
-// changes go to the database, so the PDF download (made on the server from
-// the saved worksheet) and the print view both show them.
+// Saved edits go to the database, so the server-made PDF and the print view include them.
 export function EditableWorksheet({
   worksheet: initial,
   meta,
@@ -22,19 +20,19 @@ export function EditableWorksheet({
   extraActions,
   onSaved,
   printable = true,
+  banner,
 }: {
   worksheet: Worksheet;
   meta: WorksheetMeta;
-  // The saved worksheet's id; without one, edits only change this page.
+  // Without an id, edits only change this page.
   worksheetId?: string;
   titleAs?: "h1" | "h2";
-  // Shown at the left of the toolbar (a back link, or "Saved to…").
   start?: ReactNode;
-  // More buttons beside Download and Print, like Delete.
   extraActions?: ReactNode;
   onSaved?: (worksheet: Worksheet) => void;
-  // Whether to include the print copy here (false when the page prints its own).
+  // false when the page renders its own print copy
   printable?: boolean;
+  banner?: ReactNode;
 }) {
   const [worksheet, setWorksheet] = useState(initial);
   const [draft, setDraft] = useState<Worksheet | null>(null);
@@ -42,12 +40,11 @@ export function EditableWorksheet({
   const [saving, startSaving] = useTransition();
   const editorTop = useRef<HTMLDivElement>(null);
   const messageRef = useRef<HTMLDivElement>(null);
-  const lang = sheetLanguage(meta.subject);
+  const lang = sheetLanguage(meta.subject, meta.language);
   const Title = titleAs;
   const editing = draft !== null;
   const dirty = editing && JSON.stringify(draft) !== JSON.stringify(worksheet);
 
-  // Warn before leaving the page with unsaved changes.
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -55,8 +52,7 @@ export function EditableWorksheet({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  // Shows a message and scrolls to it, since Save can be pressed from the
-  // bottom of a long worksheet.
+  // Scroll to the message: Save can be pressed from the bottom of a long sheet.
   function showMessage(next: { tone: "error" | "success"; text: string }) {
     setMessage(next);
     requestAnimationFrame(() => messageRef.current?.scrollIntoView({ block: "center", behavior: "smooth" }));
@@ -83,8 +79,7 @@ export function EditableWorksheet({
       return;
     }
     if (!worksheetId) {
-      // Not saved to the account (saving failed earlier): keep the changes
-      // on this page, for printing.
+      // Saving failed earlier, so keep the edits on this page for printing.
       setWorksheet(tidied);
       setDraft(null);
       setMessage({ tone: "success", text: "Changes applied. Print to use them." });
@@ -131,6 +126,8 @@ export function EditableWorksheet({
           )}
         </div>
 
+        {!draft && banner}
+
         <div ref={messageRef} aria-live="polite" className="scroll-mt-24 empty:hidden">
           {message && (
             <p role={message.tone === "error" ? "alert" : undefined} className={`alert ${message.tone === "error" ? "alert-error" : "alert-success"}`}>
@@ -161,7 +158,6 @@ export function EditableWorksheet({
         )}
       </div>
 
-      {/* The printable version, shown only when printing. */}
       {printable && (
         <div className="hidden print:block">
           <PrintableWorksheet worksheet={worksheet} meta={meta} />

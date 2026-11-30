@@ -2,9 +2,7 @@
 
 import { useEffect, type RefObject } from "react";
 
-// Closes a dropdown when the user clicks outside it or presses Escape.
-// Escape also puts keyboard focus back on the button that opened it, so
-// keyboard and screen reader users aren't left with focus on nothing.
+// Escape also returns focus to the button that opened it.
 export function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, close: () => void) {
   useEffect(() => {
     if (!open) return;

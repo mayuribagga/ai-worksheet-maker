@@ -84,14 +84,13 @@ body {
   font-variation-settings: "SOFT" 100;
 }
 
-/* One consistent, clearly visible keyboard focus style everywhere. */
 :focus-visible {
   outline: 3px solid var(--color-violet);
   outline-offset: 3px;
   border-radius: 0.5rem;
 }
 
-/* On the dark blue band, a white focus ring stands out instead. */
+/* White focus ring on the dark band. */
 .bg-ink :focus-visible {
   outline-color: white;
 }
@@ -101,7 +100,6 @@ html {
   scroll-padding-top: 6rem;
 }
 
-/* Headings break into evenly balanced lines, so no word is left on its own. */
 h1,
 h2,
 h3 {
@@ -117,14 +115,12 @@ h3 {
    Shared components
    ------------------------------------------------------------------ */
 @layer components {
-  /* Buttons press down like a classroom stamp: a solid shadow that collapses on click. */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 font-display font-medium text-white shadow-[0_3px_0_0_var(--color-ink-deep)] transition-[transform,box-shadow,background-color] duration-150 hover:-translate-y-px hover:bg-royal hover:shadow-[0_4px_0_0_var(--color-ink-deep)] active:translate-y-[3px] active:shadow-none disabled:pointer-events-none disabled:opacity-50;
   }
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-lilac bg-white px-4 py-1.5 font-display text-sm font-medium text-ink shadow-[0_3px_0_0_var(--color-lilac)] transition-[transform,box-shadow,border-color] duration-150 hover:-translate-y-px hover:border-violet hover:shadow-[0_4px_0_0_var(--color-violet)] active:translate-y-[3px] active:shadow-none disabled:pointer-events-none disabled:opacity-50;
   }
-  /* The white button on dark ink sections. */
   .btn-on-dark {
     @apply inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-display text-lg font-medium text-ink shadow-[0_4px_0_0_var(--color-lilac)] transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-[0_5px_0_0_var(--color-blush)] active:translate-y-1 active:shadow-none disabled:pointer-events-none disabled:opacity-60;
   }
@@ -143,11 +139,10 @@ h3 {
   .card {
     @apply rounded-3xl border-2 border-line bg-white;
   }
-  /* Cards that are links lift and gain a stamp shadow, so it's clear they're clickable. */
   .card-link {
     @apply transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-lilac hover:shadow-[0_6px_0_0_var(--color-lilac)] active:translate-y-0 active:shadow-none;
   }
-  /* A selectable button made from a real radio input (keyboard and screen reader friendly). */
+  /* Styled radio input, so keyboards and screen readers get the real thing. */
   .choice {
     @apply relative inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-line bg-white px-3 py-2 text-sm text-text transition-[border-color,background-color,color,box-shadow] select-none hover:border-lilac has-checked:border-ink has-checked:bg-ink has-checked:text-white has-checked:shadow-[0_3px_0_0_var(--color-ink-deep)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet;
   }
@@ -185,7 +180,6 @@ h3 {
         repeating-linear-gradient(to bottom, transparent 0 31px, rgb(140 82 255 / 0.13) 31px 32px);
     }
   }
-  /* Dotted grid paper, used behind the hero. */
   .dotted {
     background-image: radial-gradient(rgb(140 82 255 / 0.18) 1.2px, transparent 1.2px);
     background-size: 22px 22px;
@@ -199,14 +193,12 @@ h3 {
     background-repeat: repeat-x;
     background-position: 0 50%;
   }
-  /* Graph paper, for math working space. */
   .grid-paper {
     background-image:
       linear-gradient(rgb(98 90 138 / 0.14) 1px, transparent 1px),
       linear-gradient(90deg, rgb(98 90 138 / 0.14) 1px, transparent 1px);
     background-size: 14px 14px;
   }
-  /* Placeholder bars with a soft moving sheen while content loads. */
   .skeleton {
     @apply animate-shimmer rounded-full;
     background-image: linear-gradient(90deg, #efe7fd 25%, #f8f3ff 50%, #efe7fd 75%);
@@ -214,7 +206,6 @@ h3 {
   }
 }
 
-/* Respect people who've asked their system for less motion. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -226,11 +217,10 @@ h3 {
   }
 }
 
-/* Printed worksheets: Letter paper with even margins, and keep brand colours. */
+/* Letter paper; keep brand colours when printing. */
 @page {
   size: letter;
   margin: 0.6in 0.6in 0.7in;
-  /* Page numbers at the bottom of every printed page. */
   @bottom-left {
     content: "Made with Mayuri Teaches";
     font-family: system-ui, sans-serif;

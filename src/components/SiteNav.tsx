@@ -8,14 +8,14 @@ import { useDismiss } from "./useDismiss";
 const links = [
   { href: "/library", label: "Library" },
   { href: "/resources", label: "Resources" },
+  { href: "/community", label: "Community" },
   { href: "/premium", label: "Premium" },
   { href: "/contact", label: "Contact" },
 ];
 
-// Main site links: a row on wide screens, a Menu button on narrow ones.
 export function SiteNav() {
-  // The current page is only known when a request comes in, so the links are
-  // first built without the underline, then the underline is added per page.
+  // The current path is only known per request, so the links render first
+  // without the underline and it's added per page.
   return (
     <Suspense fallback={<NavLinks pathname={null} />}>
       <CurrentPageNav />

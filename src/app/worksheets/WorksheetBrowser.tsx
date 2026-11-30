@@ -21,6 +21,8 @@ export type SavedItem = {
   subject: SubjectId;
   kind: ResourceKind;
   createdAt: string;
+  shared: boolean;
+  language: "en" | "fr";
   description: TopicDescription;
   worksheet: Worksheet | null;
   deck: { deck: Deck; context: DeckContext } | null;
@@ -39,9 +41,7 @@ function normalize(text: string) {
     .toLowerCase();
 }
 
-// The user's saved worksheets with search, filters and sorting. Filters are
-// kept in the address (e.g. ?grade=4&subject=math), so refreshing the page or
-// going back keeps them.
+// Filters are kept in the URL (e.g. ?grade=4&subject=math) so refresh and back keep them.
 export function WorksheetBrowser({ items }: { items: SavedItem[] }) {
   const pathname = usePathname();
   const params = useSearchParams();
@@ -54,7 +54,6 @@ export function WorksheetBrowser({ items }: { items: SavedItem[] }) {
   const kind = isResourceKind(kindParam) ? kindParam : "";
   const oldestFirst = params.get("sort") === "oldest";
 
-  // Only offer choices the user actually has worksheets for.
   const gradeOptions = useMemo(() => [...new Set(items.map((i) => i.grade))].sort((a, b) => a - b), [items]);
   const subjectOptions = useMemo(
     () => worksheetSubjects.filter((s) => items.some((i) => i.subject === s)).concat(
@@ -70,8 +69,7 @@ export function WorksheetBrowser({ items }: { items: SavedItem[] }) {
     if (value) next.set(key, value);
     else next.delete(key);
     const search = next.toString();
-    // Updating the address directly doesn't reload the page from the server,
-    // so typing in the search box stays instant.
+    // replaceState skips the server round trip, so typing in search stays instant.
     window.history.replaceState(null, "", search ? `${pathname}?${search}` : pathname);
   }
 
@@ -191,6 +189,12 @@ export function WorksheetBrowser({ items }: { items: SavedItem[] }) {
                     <span className="rounded-full bg-lilac/30 px-2 py-0.5 text-xs text-ink">
                       {resourceKinds[item.kind].name}
                     </span>
+                    {item.language === "fr" && !["french", "french-immersion"].includes(item.subject) && (
+                      <span className="rounded-full bg-ink/8 px-2 py-0.5 text-xs text-ink">Français</span>
+                    )}
+                    {item.shared && (
+                      <span className="rounded-full bg-royal px-2 py-0.5 text-xs text-white">Shared</span>
+                    )}
                   </div>
                   <h2 className="font-display text-lg leading-snug font-bold text-ink">{item.title}</h2>
                   <p className="mt-auto flex justify-between gap-2 text-xs text-muted">

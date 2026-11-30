@@ -4,8 +4,6 @@ import { deckContext } from "./DeckView";
 import { slideLabels } from "./labels";
 import { SlideView } from "./SlideView";
 
-// A lesson laid out for printing as a teacher's handout: two slides to a
-// page, each with its speaker notes and, for practice and checks, the answers.
 export function PrintableDeck({ deck, meta }: { deck: Deck; meta: WorksheetMeta }) {
   const context = deckContext(meta);
   const labels = slideLabels(context.lang);

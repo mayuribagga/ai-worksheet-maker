@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { choicesFrom, defaultChoices } from "./choices";
+import { choicesFrom, defaultChoices, hasChoices } from "./choices";
 
 describe("choicesFrom (pre-filling the worksheet maker from a link)", () => {
   it("uses every choice from a library link", () => {
     expect(
       choicesFrom({ grade: "6", subject: "french-immersion", topic: "le-passe-compose", kind: "quiz", focus: "Avoir ou être?" }),
-    ).toEqual({ grade: 6, subject: "french-immersion", topicId: "le-passe-compose", kind: "quiz", focus: "Avoir ou être?" });
+    ).toEqual({ grade: 6, subject: "french-immersion", topicId: "le-passe-compose", kind: "quiz", focus: "Avoir ou être?", language: "en" });
   });
 
   it("shows the normal form with no choices", () => {
@@ -31,9 +31,24 @@ describe("choicesFrom (pre-filling the worksheet maker from a link)", () => {
       topicId: "",
       kind: "worksheet",
       focus: "",
+      language: "en",
     });
     // Math has no reading comprehension.
     expect(choicesFrom({ grade: "4", subject: "math", topic: "fractions", kind: "reading" }).kind).toBe("worksheet");
+  });
+
+  it("keeps French for subjects French Immersion classes learn in French", () => {
+    expect(choicesFrom({ grade: "5", subject: "science", lang: "fr" }).language).toBe("fr");
+    expect(choicesFrom({ grade: "7", subject: "history", lang: "fr" }).language).toBe("fr");
+    // Math and English don't have a language choice.
+    expect(choicesFrom({ grade: "5", subject: "math", lang: "fr" }).language).toBe("en");
+    expect(choicesFrom({ grade: "5", subject: "english", lang: "fr" }).language).toBe("en");
+  });
+
+  it("knows when the address has choices in it", () => {
+    expect(hasChoices({})).toBe(false);
+    expect(hasChoices({ grade: "4" })).toBe(true);
+    expect(hasChoices({ kind: "quiz" })).toBe(false);
   });
 
   it("treats a repeated parameter as missing", () => {

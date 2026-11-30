@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { EditableWorksheet } from "@/components/editor/EditableWorksheet";
 import { ArrowLeftIcon } from "@/components/Icons";
 import { DeckView } from "@/components/slides/DeckView";
 import { PrintableDeck } from "@/components/slides/PrintableDeck";
+import { SharingControl } from "@/components/SharingControl";
 import { WorksheetActions } from "@/components/WorksheetActions";
 import { deleteWorksheet } from "../actions";
 import { loadWorksheet } from "../load";
@@ -27,6 +28,10 @@ async function SavedWorksheet({ params }: { params: Promise<{ id: string }> }) {
   if (result.status === "not-found") {
     notFound();
   }
+  // Other people's shared worksheets are read-only, in the community view.
+  if (result.status === "ok" && !result.owner) {
+    redirect(`/community/${result.id}`);
+  }
 
   const backLink = (
     <Link href="/worksheets" className="link inline-flex items-center gap-1.5 py-1 text-sm">
@@ -35,7 +40,6 @@ async function SavedWorksheet({ params }: { params: Promise<{ id: string }> }) {
     </Link>
   );
 
-  // Worksheets can be edited; the editor has its own toolbar and print copy.
   if (result.status === "ok" && result.worksheet) {
     return (
       <EditableWorksheet
@@ -44,6 +48,7 @@ async function SavedWorksheet({ params }: { params: Promise<{ id: string }> }) {
         worksheetId={result.id}
         titleAs="h1"
         start={backLink}
+        banner={<SharingControl id={result.id} shared={result.visibility === "community"} />}
         extraActions={
           <form action={deleteWorksheet.bind(null, result.id)}>
             <DeleteButton />
@@ -55,7 +60,6 @@ async function SavedWorksheet({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      {/* What's on screen. Printing shows only the printable version below. */}
       <div className="flex flex-col gap-6 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {backLink}
@@ -70,7 +74,10 @@ async function SavedWorksheet({ params }: { params: Promise<{ id: string }> }) {
         </div>
 
         {result.status === "ok" && result.deck ? (
-          <DeckView deck={result.deck} meta={result.meta} titleAs="h1" />
+          <>
+            <SharingControl id={result.id} shared={result.visibility === "community"} what="lesson" />
+            <DeckView deck={result.deck} meta={result.meta} titleAs="h1" />
+          </>
         ) : (
           <p className="alert alert-error">
             This worksheet&apos;s saved data is damaged, so it can&apos;t be shown. You can delete it

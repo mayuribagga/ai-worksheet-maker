@@ -28,7 +28,6 @@ export default function SignupPage({ searchParams }: { searchParams: SignupSearc
   );
 }
 
-// Keeps the page to return to after confirming the account, like Premium.
 async function SignupForm({ searchParams }: { searchParams: SignupSearchParams }) {
   const { next } = await searchParams;
   return <AuthForm action={signup} submitLabel="Create account" pendingLabel="Creating account…" isNewPassword next={next} />;

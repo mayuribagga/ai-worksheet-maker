@@ -1,10 +1,8 @@
-// Premium plan details and the rules for who has Premium. Kept free of
-// Stripe and Supabase so the rules can be tested and used anywhere.
+// No Stripe or Supabase imports, so these rules are easy to test.
 
 export const PREMIUM_PRICE = "$10";
 export const PREMIUM_PRICE_LABEL = "$10/month";
 
-// A user's subscription, as stored in the subscriptions table.
 export type SubscriptionRow = {
   user_id: string;
   stripe_customer_id: string;
@@ -25,7 +23,7 @@ export function isPremiumStatus(status: string): boolean {
   return premiumStatuses.has(status);
 }
 
-// The same rule as public.is_premium() in the database.
+// Must match public.is_premium() in the database.
 export function hasPremium(row: Pick<SubscriptionRow, "status" | "current_period_end"> | null, now = new Date()): boolean {
   if (!row || !isPremiumStatus(row.status)) return false;
   return row.current_period_end === null || new Date(row.current_period_end) > now;
@@ -33,11 +31,9 @@ export function hasPremium(row: Pick<SubscriptionRow, "status" | "current_period
 
 export type Plan = {
   premium: boolean;
-  // What to tell the user about their subscription.
   state: "free" | "active" | "cancelling" | "payment-failed" | "ended";
   // Next renewal, or the day Premium ends if they've cancelled.
   periodEnd: Date | null;
-  // Whether they've ever subscribed, so there's a billing portal to open.
   hasBilling: boolean;
 };
 

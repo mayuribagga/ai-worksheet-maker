@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
-// The home page buttons, which depend on whether someone is signed in.
 export async function HeroActions() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();

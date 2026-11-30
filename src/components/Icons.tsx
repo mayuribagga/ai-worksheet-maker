@@ -1,7 +1,6 @@
 import type { ResourceKind } from "@/data/resource-kinds";
 import type { SubjectId } from "@/data/subjects";
 
-// Small hand-drawn-style line icons, sized and coloured by their parent.
 type IconProps = { className?: string };
 
 function Svg({ className = "h-5 w-5", children }: IconProps & { children: React.ReactNode }) {
@@ -91,6 +90,13 @@ export function SubjectIcon({ subject, className }: IconProps & { subject: Subje
           <path d="M8 8.5h3M9.5 7v3M13.5 8.5h3M8 15l3 0M13.5 14l3 3M16.5 14l-3 3" />
         </Svg>
       );
+    case "english":
+      return (
+        <Svg className={className}>
+          <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5c-3.5-.5-6.5 0-8.5 1.5z" />
+          <path d="M12 6.5v13" />
+        </Svg>
+      );
     case "french":
     case "french-immersion":
       return (
@@ -107,14 +113,12 @@ export function SubjectIcon({ subject, className }: IconProps & { subject: Subje
         </Svg>
       );
     case "history":
-      // An hourglass.
       return (
         <Svg className={className}>
           <path d="M6.5 3.5h11M6.5 20.5h11M8 3.5v2.8a4 4 0 0 0 1.6 3.2L12 12l2.4-2.5A4 4 0 0 0 16 6.3V3.5M8 20.5v-2.8a4 4 0 0 1 1.6-3.2L12 12l2.4 2.5a4 4 0 0 1 1.6 3.2v2.8" />
         </Svg>
       );
     case "social-studies":
-      // Two people side by side: community.
       return (
         <Svg className={className}>
           <circle cx="8.5" cy="8" r="2.75" />
@@ -123,7 +127,6 @@ export function SubjectIcon({ subject, className }: IconProps & { subject: Subje
         </Svg>
       );
     default:
-      // A globe, for Geography.
       return (
         <Svg className={className}>
           <circle cx="12" cy="12" r="8.5" />
@@ -133,7 +136,6 @@ export function SubjectIcon({ subject, className }: IconProps & { subject: Subje
   }
 }
 
-// One icon per kind of resource, for the library's resource cards.
 export function KindIcon({ kind, className }: IconProps & { kind: ResourceKind }) {
   switch (kind) {
     case "slides":

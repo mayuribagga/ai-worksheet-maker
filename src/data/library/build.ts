@@ -1,8 +1,7 @@
 import type { SubjectId } from "@/data/subjects";
 
-// The building blocks of the curriculum library. Each subject file
-// (math.ts, core-french.ts, …) describes its grades with these helpers,
-// so the data stays easy to read and edit by hand.
+// Helpers the subject files (math.ts, core-french.ts, …) use, so the data
+// stays easy to edit by hand.
 
 export type Topic = {
   id: string;

@@ -1,5 +1,4 @@
-// Branding used across the site and on printed worksheets.
-// The colours match the logo; the full palette lives in globals.css.
+// The full palette lives in globals.css.
 export const brand = {
   name: "Mayuri Teaches",
   tagline: "Worksheets for the Ontario curriculum",

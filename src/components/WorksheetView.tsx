@@ -9,7 +9,6 @@ import { kindLabel, labelsFor, sheetLanguage } from "./worksheet/labels";
 import { SheetHeading } from "./worksheet/SheetHeading";
 import { WorksheetBody } from "./worksheet/WorksheetBody";
 
-// A worksheet on screen, styled like a sheet of paper, with an answer key switch.
 export function WorksheetView({
   worksheet,
   meta,
@@ -22,7 +21,7 @@ export function WorksheetView({
   const [showAnswers, setShowAnswers] = useState(false);
   const switchId = useId();
   const description = describeTopic(meta.grade, meta.subject, meta.topicId);
-  const lang = sheetLanguage(meta.subject);
+  const lang = sheetLanguage(meta.subject, meta.language);
 
   return (
     <article lang={lang} className="animate-sheet-in overflow-hidden rounded-3xl border-2 border-line bg-white shadow-[0_10px_30px_-12px_rgb(0_74_173/0.25)]">
@@ -32,7 +31,6 @@ export function WorksheetView({
           <span className="text-sm text-muted">{description.topicName}</span>
         </div>
 
-        {/* A real switch: keyboard and screen reader friendly. */}
         <label htmlFor={switchId} className="flex cursor-pointer items-center gap-2 text-sm text-ink">
           Answer key
           <button

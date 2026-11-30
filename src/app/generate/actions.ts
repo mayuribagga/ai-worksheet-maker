@@ -1,7 +1,7 @@
 "use server";
 
 import Anthropic from "@anthropic-ai/sdk";
-import { findTopic, worksheetSubjects, type SubjectId } from "@/data/curriculum";
+import { findTopic, resourceLanguage, worksheetSubjects, type SubjectId } from "@/data/curriculum";
 import { isResourceKind, isWorksheetKind, kindsFor, resourceKinds, type ResourceKind } from "@/data/resource-kinds";
 import { checkDeck, deckJsonSchema, parseDeck, type Deck } from "@/lib/deck";
 import { buildDeckRequest, slideGuide } from "@/lib/deck-prompt";
@@ -23,9 +23,9 @@ export type GenerateState = {
   meta?: WorksheetMeta;
   savedId?: string;
   saveFailed?: boolean;
-  // How many generations are left today; null for Premium (no limit).
+  shared?: boolean;
+  // null for Premium
   remainingToday?: number | null;
-  // Set when a free user has used today's generations, to offer Premium.
   limitReached?: boolean;
   error?: string;
 };
@@ -36,14 +36,14 @@ export async function generateWorksheet(
   _previousState: GenerateState,
   formData: FormData,
 ): Promise<GenerateState> {
-  // Only signed-in users can generate, since every call costs money.
+  // Every call costs money, so signed-in users only.
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) {
     return { error: "Please sign in to make a worksheet." };
   }
 
-  // Check every choice against our curriculum data, since form values can be faked.
+  // Form values can be faked, so check them against the curriculum data.
   const grade = Number(formData.get("grade"));
   const subject = String(formData.get("subject") ?? "") as SubjectId;
   const topic = worksheetSubjects.includes(subject)
@@ -57,14 +57,15 @@ export async function generateWorksheet(
     isResourceKind(kindValue) && kindsFor(subject).includes(kindValue) ? kindValue : "worksheet";
   const focusValue = String(formData.get("focus") ?? "");
   const focus = topic.subtopics.includes(focusValue) ? focusValue : undefined;
+  const language = resourceLanguage(subject, String(formData.get("language") ?? ""));
+  const shared = formData.get("visibility") === "community";
 
   if (!process.env.ANTHROPIC_API_KEY) {
     return { error: "ANTHROPIC_API_KEY is missing from .env.local." };
   }
 
-  // Count this generation against the user's daily limit, when it's on. The
-  // database does the counting so the limit can't be bypassed from the
-  // browser, and it knows who has Premium (no limit: it returns null).
+  // Counted in the database so it can't be bypassed from the browser.
+  // Returns null for Premium.
   let remainingToday: number | null | undefined;
   if (DAILY_LIMIT_ENABLED) {
     const { data, error: limitError } = await supabase.rpc("use_generation");
@@ -82,15 +83,13 @@ export async function generateWorksheet(
     remainingToday = data;
   }
 
-  const meta: WorksheetMeta = { grade, subject, topicId: topic.id, kind, focus };
+  const meta: WorksheetMeta = { grade, subject, topicId: topic.id, kind, focus, language };
 
   try {
-    // Slideshow lessons and worksheets each have their own instructions,
-    // shape and checks; everything else works the same way.
     const result = isWorksheetKind(kind)
       ? await askClaude({
           system: styleGuide,
-          request: buildRequest({ grade, subject, topic, kind, focus }),
+          request: buildRequest({ grade, subject, topic, kind, focus, language }),
           tool: "save_worksheet",
           schema: worksheetJsonSchema(),
           check: (input) => {
@@ -102,7 +101,7 @@ export async function generateWorksheet(
         })
       : await askClaude({
           system: slideGuide,
-          request: buildDeckRequest({ grade, subject, topic, focus }),
+          request: buildDeckRequest({ grade, subject, topic, focus, language }),
           tool: "save_slides",
           schema: deckJsonSchema(),
           check: (input) => {
@@ -118,8 +117,7 @@ export async function generateWorksheet(
     }
 
     const content = "worksheet" in result ? result.worksheet : result.deck;
-    // Save it to the signed-in user's worksheets. user_id is filled in by
-    // the database, and row-level security makes sure it's theirs.
+    // user_id is set by the database (auth.uid()).
     const { data: saved, error: saveError } = await supabase
       .from("worksheets")
       .insert({
@@ -129,23 +127,25 @@ export async function generateWorksheet(
         topic_id: topic.id,
         style_id: kind,
         content,
+        language,
+        visibility: shared ? "community" : "private",
+        published_at: shared ? new Date().toISOString() : null,
       })
       .select("id")
       .single();
 
     if (saveError) {
-      // Still show the resource, just let the user know it wasn't saved.
-      // The error's fields are logged one by one, since the dev log shows
-      // the whole object as {}.
+      // Still show the resource if saving fails. Log the fields one by one, since
+      // the dev log prints the error object as {}.
       console.error(
         `Saving the ${kind} failed: ${saveError.code} ${saveError.message}` +
-          (saveError.code === "23514"
-            ? ` (the database doesn't accept "${subject}" yet: run the latest files in supabase/migrations)`
+          (saveError.code === "23514" || saveError.code === "PGRST204"
+            ? " (the database needs updating: run the latest files in supabase/migrations)"
             : ""),
       );
     }
 
-    return { ...result, meta, savedId: saved?.id, saveFailed: Boolean(saveError), remainingToday };
+    return { ...result, meta, savedId: saved?.id, saveFailed: Boolean(saveError), shared: shared && !saveError, remainingToday };
   } catch (error) {
     console.error("Generation failed:", error);
 
@@ -159,9 +159,8 @@ export async function generateWorksheet(
   }
 }
 
-// Asks Claude for a resource through a tool, checks the reply, and if it
-// isn't usable, tells Claude what was wrong and lets it fix it. Returns
-// undefined if it still isn't right after the last attempt.
+// Retries with the validation problem fed back to Claude. Returns undefined
+// if it still isn't usable after the last attempt.
 async function askClaude<T>(options: {
   system: string;
   request: string;
@@ -169,7 +168,7 @@ async function askClaude<T>(options: {
   schema: object;
   check: (input: unknown) => { value: T } | { problem: string };
 }): Promise<T | undefined> {
-  const anthropic = new Anthropic(); // reads ANTHROPIC_API_KEY
+  const anthropic = new Anthropic();
   const messages: Anthropic.MessageParam[] = [{ role: "user", content: options.request }];
   let problem = "";
 
@@ -185,7 +184,6 @@ async function askClaude<T>(options: {
           input_schema: options.schema as Anthropic.Tool.InputSchema,
         },
       ],
-      // Forces Claude to reply by calling the tool, so we always get structured data.
       tool_choice: { type: "tool", name: options.tool },
       messages,
     });

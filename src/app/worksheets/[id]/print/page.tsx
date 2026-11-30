@@ -29,7 +29,6 @@ async function PrintableSavedWorksheet({ params }: { params: Promise<{ id: strin
 
   return (
     <>
-      {/* Toolbar shows on screen only, never on the printed page. */}
       <div className="mx-auto mb-6 flex w-full max-w-[8.5in] flex-wrap items-center justify-between gap-3 print:hidden">
         <Link href={`/worksheets/${result.id}`} className="link inline-block py-1 text-sm">
           ← Back to worksheet

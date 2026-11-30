@@ -1,8 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Runs on every request: refreshes the login so users stay signed in,
-// and keeps signed-out visitors away from members-only pages.
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -30,12 +28,10 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  // Checks the login token and refreshes it if it's about to expire.
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims);
   const path = request.nextUrl.pathname;
 
-  // Signed-out visitors can't use these pages, so send them to sign in first.
   if (!signedIn && membersOnly.some((prefix) => path.startsWith(prefix))) {
     return redirectTo(request, response, "/login", {
       message: "Please sign in to continue.",
@@ -43,7 +39,6 @@ export async function updateSession(request: NextRequest) {
     });
   }
 
-  // Signed-in users don't need the sign-in or sign-up pages.
   if (signedIn && (path === "/login" || path === "/signup")) {
     return redirectTo(request, response, "/generate");
   }
@@ -53,7 +48,7 @@ export async function updateSession(request: NextRequest) {
 
 const membersOnly = ["/generate", "/worksheets", "/account"];
 
-// Redirects while keeping any refreshed login cookies set above.
+// Keep any refreshed auth cookies on the redirect.
 function redirectTo(
   request: NextRequest,
   response: NextResponse,

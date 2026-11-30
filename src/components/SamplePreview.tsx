@@ -10,14 +10,13 @@ import { SubjectIcon } from "./Icons";
 import { labelsFor, sheetLanguage } from "./worksheet/labels";
 import { WorksheetBody } from "./worksheet/WorksheetBody";
 
-// The home page's live sample: subject tabs that swap a stack of worksheet pages.
 export function SamplePreview({ samples }: { samples: Sample[] }) {
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const sample = samples[active];
   const description = describeTopic(sample.meta.grade, sample.meta.subject, sample.meta.topicId);
 
-  // Arrow keys move between tabs, as screen reader users expect.
+  // Arrow keys move between tabs (ARIA tabs pattern).
   function onKeyDown(event: KeyboardEvent) {
     const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
     if (!step) return;
@@ -56,7 +55,6 @@ export function SamplePreview({ samples }: { samples: Sample[] }) {
       </div>
 
       <div className="relative w-full max-w-[25rem]">
-        {/* Two pages underneath the sample, fanned out like a stack on a desk. */}
         <div
           aria-hidden
           style={{ "--tilt": "-6deg", animationDelay: "60ms" } as React.CSSProperties}
@@ -80,7 +78,6 @@ export function SamplePreview({ samples }: { samples: Sample[] }) {
             lang={sheetLanguage(sample.meta.subject)}
             className="animate-sheet-in relative h-[31rem] overflow-hidden rounded-2xl border-2 border-line bg-white px-7 pt-6 shadow-[0_18px_40px_-18px_rgb(0_74_173/0.35)]"
           >
-            {/* A strip of tape holding the page down. */}
             <span
               aria-hidden
               className="absolute -top-1 left-1/2 h-6 w-24 -translate-x-1/2 rotate-[-3deg] rounded-sm bg-blush/70"
@@ -100,7 +97,6 @@ export function SamplePreview({ samples }: { samples: Sample[] }) {
               <span className="border-b-2 border-dotted border-lilac" />
             </div>
 
-            {/* The first part of the sample, at a smaller size. */}
             <div className="mt-5 text-sm [&_h3]:text-base">
               <WorksheetBody
                 worksheet={{

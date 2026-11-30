@@ -2,8 +2,7 @@ import Image from "next/image";
 import { brand } from "@/lib/brand";
 import type { Question, Worksheet } from "@/lib/worksheet";
 
-// A small picture of the printed worksheet, for previews in lists.
-// It's decoration: the card around it carries the title for screen readers.
+// Decorative: the surrounding card carries the title for screen readers.
 export function WorksheetThumbnail({ worksheet }: { worksheet: Worksheet }) {
   const first = worksheet.sections[0];
   return (
@@ -39,7 +38,6 @@ export function WorksheetThumbnail({ worksheet }: { worksheet: Worksheet }) {
         ))}
       </ol>
 
-      {/* Fade out the bottom so it reads as a preview of a longer page. */}
       <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-white to-transparent" />
     </div>
   );

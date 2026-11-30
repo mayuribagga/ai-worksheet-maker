@@ -4,6 +4,7 @@ import type { ResourceKind } from "@/data/resource-kinds";
 import { PREMIUM_PRICE } from "@/lib/billing/plan";
 import { currentPlan } from "@/lib/billing/plan-server";
 import { DAILY_LIMIT } from "@/lib/limits";
+import { communityPoints, LibraryWindow } from "./CommunityShowcase";
 import { CheckIcon, KindIcon } from "./Icons";
 import { Sparkle } from "./Sparkle";
 
@@ -11,11 +12,11 @@ const benefits = [
   "Unlimited worksheets, quizzes, tests and study notes",
   "Unlimited slideshow lessons with PowerPoint downloads",
   `No daily limit: free accounts stop at ${DAILY_LIMIT} a day`,
+  "The community library: worksheets, tests and lessons shared by other teachers",
   "Cancel anytime; everything you make stays yours",
 ];
 
-// The kinds of resources shown fanning out of the Premium card.
-// `short` fits the narrower sheets on phones.
+// `short` labels fit the narrower sheets on phones.
 const fan: { kind: ResourceKind; label: string; short: string; tilt: string }[] = [
   { kind: "worksheet", label: "Worksheet", short: "Sheet", tilt: "-rotate-[9deg] translate-y-3" },
   { kind: "slides", label: "Slideshow", short: "Slides", tilt: "-rotate-[4deg]" },
@@ -24,11 +25,9 @@ const fan: { kind: ResourceKind; label: string; short: string; tilt: string }[] 
   { kind: "notes", label: "Notes", short: "Notes", tilt: "rotate-[11deg] translate-y-3" },
 ];
 
-// The homepage's Premium section: what upgrading gives you, for $10 a month.
 export function PremiumPromo() {
   return (
     <section aria-labelledby="premium-heading" className="relative overflow-hidden bg-royal">
-      {/* Faint dots, like the generator's daily counter, running off the edge. */}
       <div
         aria-hidden
         className="absolute inset-0 opacity-[0.14] [background-image:radial-gradient(white_1.5px,transparent_1.8px)] [background-size:22px_22px]"
@@ -62,6 +61,8 @@ export function PremiumPromo() {
 
         <PromoPicture />
       </div>
+
+      <CommunityBand />
     </section>
   );
 }
@@ -97,7 +98,57 @@ function PromoActions({ premium }: { premium: boolean }) {
   );
 }
 
-// A fan of resource sheets spilling out above the price card.
+function CommunityBand() {
+  return (
+    <div className="relative border-t-2 border-white/15">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 py-16 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:py-20">
+        <div className="flex min-w-0 flex-col gap-5 text-white lg:order-2">
+          <p className="inline-flex items-center gap-2 self-start rounded-full bg-white px-3 py-1 text-sm text-royal">
+            <Sparkle className="h-3.5 w-3.5 text-royal" />
+            New in Premium
+          </p>
+          <h3 className="font-display text-[clamp(1.7rem,1.3rem+1.4vw,2.3rem)] leading-[1.1] font-extrabold tracking-tight text-balance">
+            A library of worksheets from teachers like you
+          </h3>
+          <p className="max-w-xl text-lg leading-relaxed text-white">
+            Browse worksheets, tests and slideshow lessons that other Premium teachers have chosen to share, from
+            Grade 1 to 8, in English and French. Use them for ideas, or teach with them tomorrow.
+          </p>
+          <ul className="flex flex-col gap-2.5">
+            {communityPoints.map((point) => (
+              <li key={point} className="flex items-start gap-3 leading-snug">
+                <Sparkle className="mt-0.5 h-4 w-4 shrink-0 text-blush" />
+                {point}
+              </li>
+            ))}
+          </ul>
+          <Suspense fallback={<CommunityActions premium={false} />}>
+            <PlanAwareCommunityActions />
+          </Suspense>
+        </div>
+        <LibraryWindow className="mx-auto w-full max-w-xl min-w-0 lg:order-1" />
+      </div>
+    </div>
+  );
+}
+
+async function PlanAwareCommunityActions() {
+  const plan = await currentPlan();
+  return <CommunityActions premium={plan?.premium ?? false} />;
+}
+
+function CommunityActions({ premium }: { premium: boolean }) {
+  return premium ? (
+    <Link href="/community" className="btn-on-dark self-start">
+      Browse the community library
+    </Link>
+  ) : (
+    <Link href="/community" className="self-start text-white underline decoration-blush decoration-2 underline-offset-4 hover:text-blush">
+      Peek inside the library
+    </Link>
+  );
+}
+
 function PromoPicture() {
   return (
     <div aria-hidden className="relative mx-auto w-full max-w-md min-w-0">

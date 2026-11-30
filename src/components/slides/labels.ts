@@ -1,7 +1,5 @@
-import type { SubjectId } from "@/data/subjects";
+import { resourceLanguage, type SubjectId } from "@/data/subjects";
 
-// Words shown on slides. French lessons get the labels French classrooms use
-// ("Nos buts d'apprentissage", "Critères de réussite").
 const en = {
   goals: "Learning goals",
   criteria: "Success criteria",
@@ -31,9 +29,9 @@ export function slideLabels(lang: "en" | "fr"): SlideLabels {
 }
 
 // Core French lessons in Grades 1 to 3 are taught mostly in English, so
-// their slides use English labels; other French lessons are in French.
-export function deckLanguage(subject: SubjectId, grade: number): "en" | "fr" {
-  if (subject === "french-immersion") return "fr";
+// their slides use English labels; other French lessons are in French, and
+// Science, Social Studies, History and Geography follow the language chosen.
+export function deckLanguage(subject: SubjectId, grade: number, language?: string | null): "en" | "fr" {
   if (subject === "french") return grade <= 3 ? "en" : "fr";
-  return "en";
+  return resourceLanguage(subject, language);
 }

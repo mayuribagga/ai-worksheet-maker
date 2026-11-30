@@ -1,18 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
 
-// What the signed-in user has already made in the library.
-// Both return null for signed-out visitors.
-
-// How many resources the user has made for each topic in a grade and subject.
 export async function savedTopicCounts(grade: number, subject: string): Promise<Record<string, number> | null> {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
   if (!auth?.claims) return null;
 
-  // Row-level security means this only returns the user's own worksheets.
+  // Filter by owner: Premium members can also read shared rows.
   const { data, error } = await supabase
     .from("worksheets")
     .select("topic_id")
+    .eq("user_id", auth.claims.sub)
     .eq("grade", grade)
     .eq("subject", subject);
   if (error) {
@@ -29,7 +26,6 @@ export async function savedTopicCounts(grade: number, subject: string): Promise<
 
 export type SavedResource = { id: string; title: string; kind: string; createdAt: string };
 
-// The user's resources for one topic, newest first.
 export async function savedForTopic(
   grade: number,
   subject: string,
@@ -42,6 +38,7 @@ export async function savedForTopic(
   const { data, error } = await supabase
     .from("worksheets")
     .select("id, title, style_id, created_at")
+    .eq("user_id", auth.claims.sub)
     .eq("grade", grade)
     .eq("subject", subject)
     .eq("topic_id", topicId)

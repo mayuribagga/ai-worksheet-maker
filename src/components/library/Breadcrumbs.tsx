@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-// "Library / Grade 4 / Mathematics", with the last item as the current page.
 export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
   return (
     <nav aria-label="Breadcrumb">

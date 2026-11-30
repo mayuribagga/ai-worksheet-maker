@@ -4,7 +4,7 @@ A web app that generates printable worksheets for any Ontario curriculum topic f
 
 ## Features
 
-- **Resource library**: 452 topics with subtopics for Mathematics, Core French, French Immersion, Social Studies, History and Geography, organized by grade, subject and strand, with search, filters and per-topic resource pages. Science and Technology is also available in the worksheet maker.
+- **Resource library**: topics with subtopics for Mathematics, English, Core French, French Immersion, Social Studies, History and Geography, organized by grade, subject and strand, with search, filters and per-topic resource pages. Science and Technology is also available in the worksheet maker.
 - **Six kinds of resources**: worksheets, practice activities, quizzes, unit tests (organized by Ontario's four achievement categories), study notes and reading comprehension, all with answer keys.
 - **Designed for each grade**: every request is built from a profile of the student's age group (Grades 1–2, 3, 4–6 and 7–8) covering language, instructions, thinking level, length and layout, plus subject guidance by grade (for example, Core French instructions move from English to French as grades go up). One of 20 worksheet designs is picked at random for the grade and subject, so worksheets don't all follow the same template, and the result is checked against the grade (length, passage size, written answers).
 - **Drawings and pictures**: ten-frames, number lines, fraction models, bar graphs, clocks, grid maps, shapes and counting pictures are drawn by the site from the worksheet data, so they're always accurate and look the same on screen, in print and in PDFs. Younger grades get bigger type, handwriting lines, answer boxes and task cards. Pictures are [Twemoji](https://github.com/jdecked/twemoji) (CC BY 4.0).
@@ -12,6 +12,9 @@ A web app that generates printable worksheets for any Ontario curriculum topic f
 - **Accounts and saved worksheets**: email sign-up with password rules, and a "My worksheets" page to reopen or delete past worksheets.
 - **Printable PDFs**: a Letter-size print layout with marks per question, followed by a filled-in answer key, exported with the browser's Save as PDF. French resources print with French labels.
 - **Editing before download**: change any text, answer or mark, reorder or delete questions and sections, or add new questions, notes, readings, word banks and tables. Edits are validated like generated worksheets and saved, so the PDF and print versions include them.
+- **English and French**: English follows the 2023 Ontario Language curriculum. Science, Social Studies, History and Geography can be made in English or in French for French Immersion classes, with French instructions, vocabulary and labels throughout.
+- **Remembered choices**: the generator keeps every choice after each worksheet and between visits (in the browser), until the user resets them. Links from the library still pre-fill it.
+- **Premium community library**: users can share a worksheet or lesson with the Premium community when they make it, or later from My worksheets. New worksheets are shared by default (the generator has a switch to keep one private), and shared worksheets show no names. Premium members can search and filter the library by grade, subject, topic, language and type, preview, view and download. Row-level security enforces who can see what.
 - **Daily limit and Premium**: free accounts can make 10 resources a day, enforced in the database. Premium ($10/month, through Stripe) removes the limit. Stripe Checkout handles sign-up, the Stripe billing portal handles card changes and cancellations, and webhooks keep each account's plan in sync through renewals, failed payments and cancellations.
 
 ## Tech stack

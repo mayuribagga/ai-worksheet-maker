@@ -2,12 +2,8 @@ import type { ResourceKind } from "@/data/resource-kinds";
 import type { SubjectId } from "@/data/subjects";
 import type { GradeBand } from "./grade-bands";
 
-// Different ways to design a worksheet, so worksheets don't all follow the
-// same template. Each request picks one of the designs that suits the grade,
-// subject and kind of resource. The designs come from the kinds of pages in
-// Mayuri's reference folder: picture-based counting pages, morning-work task
-// cards, rule-then-practice grammar sheets, source and data analysis, and
-// story-based reading packs.
+// Several designs per subject so worksheets don't all look alike. They're based
+// on the kinds of pages in Mayuri's reference folder.
 
 export type Blueprint = {
   name: string;
@@ -131,6 +127,40 @@ export const blueprints: Blueprint[] = [
       "Give the worksheet a real task in French (plan a class party, prepare a trip to Québec, design a healthy menu…). Each section is a step of the mission that practises the topic's vocabulary or grammar, ending with a short written product (an invitation, an itinerary, a message).",
   },
 
+  // English
+  {
+    name: "Word work",
+    subjects: ["english"],
+    bands: ["early", "primary"],
+    kinds: practiceKinds,
+    plan:
+      "Section 1 uses the cards layout: picture cards to name, sort by sound, rhyme or count syllables (or, in Grade 3, words to build with prefixes and suffixes). Section 2 is fill-in practice with a word bank. Section 3 is two or three very short sentences to read, with one question each. Section 4 asks the child to write one sentence using a word from the page.",
+  },
+  {
+    name: "Read and respond",
+    subjects: ["english"],
+    bands: ["primary", "junior", "intermediate"],
+    kinds: practiceKinds,
+    plan:
+      "Section 1 is an original passage that fits the topic (a story, article, poem or letter). Section 2 checks understanding with multiple choice and short answers. Section 3 asks for inferences, the author's purpose or the theme, with evidence from the text. Section 4 is a written response with clear success criteria.",
+  },
+  {
+    name: "Grammar rule, practise, write",
+    subjects: ["english"],
+    bands: ["primary", "junior", "intermediate"],
+    kinds: practiceKinds,
+    plan:
+      "Section 1 opens with a rule box (the rule and two examples), then practice that gets gradually harder. Section 2 is editing: sentences with mistakes to correct. Section 3 asks students to write a short paragraph using the skill, with success criteria.",
+  },
+  {
+    name: "Writer's workshop",
+    subjects: ["english"],
+    bands: ["junior", "intermediate"],
+    kinds: practiceKinds,
+    plan:
+      "Section 1 gives a short model text of the form being taught (a narrative, persuasive letter, news article or essay paragraph). Section 2 asks students to find and label its features (matching and short answers). Section 3 is planning: a graphic organizer as short-answer questions. Section 4 is the writing task, with success criteria.",
+  },
+
   // Social Studies, History and Geography
   {
     name: "Community walk",
@@ -192,7 +222,6 @@ export const blueprints: Blueprint[] = [
   },
 ];
 
-// Kinds of passage for reading comprehension, so passages aren't all the same.
 export const passageGenres: Record<GradeBand, string[]> = {
   early: ["a short story about a child", "a simple fact page", "a friendly letter", "a short poem with rhyme"],
   primary: ["a short story", "an informational article", "a letter or postcard", "a how-to text"],
@@ -207,7 +236,7 @@ export function blueprintsFor(subject: SubjectId, band: GradeBand, kind: Resourc
   );
 }
 
-// Picks one design at random, so two worksheets on the same topic differ.
+// Random, so two worksheets on the same topic differ.
 export function pickBlueprint(
   subject: SubjectId,
   band: GradeBand,

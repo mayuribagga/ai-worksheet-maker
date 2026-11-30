@@ -2,8 +2,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import { pdfFileName, WorksheetPdf } from "@/lib/pdf/WorksheetPdf";
 import { loadWorksheet } from "../../load";
 
-// Downloads a saved worksheet as a PDF file, with its answer key.
-// Row-level security means people can only download their own worksheets.
+// RLS decides who can read the row: the owner, or Premium members if it's shared.
 export async function GET(request: Request, { params }: RouteContext<"/worksheets/[id]/pdf">) {
   const { id } = await params;
   const result = await loadWorksheet(id);
@@ -14,7 +13,6 @@ export async function GET(request: Request, { params }: RouteContext<"/worksheet
     return new Response("This worksheet's saved data is damaged.", { status: 422 });
   }
   if (result.deck) {
-    // Slideshow lessons download as PowerPoint files.
     return Response.redirect(new URL(`/worksheets/${id}/pptx`, request.url), 303);
   }
 

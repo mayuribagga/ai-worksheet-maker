@@ -1,8 +1,6 @@
 import type { SubjectId } from "@/data/subjects";
 
-// Each subject has its own colour, used consistently across the site so
-// teachers can recognize a subject at a glance. (Class names are written out
-// in full so Tailwind can find them.)
+// Class names are written out in full so Tailwind can find them.
 export const subjectStyles: Record<
   SubjectId,
   { short: string; dot: string; tint: string; border: string; spine: string }
@@ -13,6 +11,13 @@ export const subjectStyles: Record<
     tint: "bg-violet/10",
     border: "border-violet/40",
     spine: "bg-violet",
+  },
+  english: {
+    short: "English",
+    dot: "bg-orchid-deep",
+    tint: "bg-orchid-deep/10",
+    border: "border-orchid-deep/40",
+    spine: "bg-orchid-deep",
   },
   french: {
     short: "Core French",

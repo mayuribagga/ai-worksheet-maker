@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PlusIcon } from "@/components/Icons";
 import { Sparkle } from "@/components/Sparkle";
-import { describeTopic, type SubjectId } from "@/data/curriculum";
+import { describeTopic, resourceLanguage, type SubjectId } from "@/data/curriculum";
 import { isResourceKind } from "@/data/resource-kinds";
 import { createClient } from "@/lib/supabase/server";
 import { deckContext } from "@/components/slides/DeckView";
@@ -9,7 +9,6 @@ import { parseDeck } from "@/lib/deck";
 import { parseWorksheet } from "@/lib/worksheet";
 import { WorksheetBrowser, type SavedItem } from "./WorksheetBrowser";
 
-// Lists the signed-in user's saved worksheets, newest first, with filters.
 export async function WorksheetList() {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
@@ -24,10 +23,12 @@ export async function WorksheetList() {
     );
   }
 
-  // Row-level security means this only ever returns the user's own worksheets.
+  // Premium members can also read others' shared rows, so filter by owner.
+  // select("*") keeps this working before migration 0008.
   const { data: worksheets, error } = await supabase
     .from("worksheets")
-    .select("id, title, grade, subject, topic_id, style_id, content, created_at")
+    .select("*")
+    .eq("user_id", auth.claims.sub)
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -55,11 +56,16 @@ export async function WorksheetList() {
       subject: row.subject as SubjectId,
       kind: isResourceKind(row.style_id) ? row.style_id : "worksheet",
       createdAt: row.created_at,
+      shared: row.visibility === "community",
+      language: resourceLanguage(row.subject, row.language),
       description: describeTopic(row.grade, row.subject, row.topic_id),
       worksheet: parsed && "worksheet" in parsed ? parsed.worksheet : null,
       deck:
         parsedDeck && "deck" in parsedDeck
-          ? { deck: parsedDeck.deck, context: deckContext({ grade: row.grade, subject: row.subject as SubjectId, topicId: row.topic_id }) }
+          ? {
+              deck: parsedDeck.deck,
+              context: deckContext({ grade: row.grade, subject: row.subject as SubjectId, topicId: row.topic_id, language: row.language }),
+            }
           : null,
     };
   });

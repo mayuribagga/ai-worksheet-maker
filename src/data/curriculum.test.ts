@@ -19,10 +19,10 @@ import { samples } from "./samples";
 describe("library data", () => {
   it("offers the right subjects in each grade", () => {
     for (const grade of [1, 2, 3, 4, 5, 6]) {
-      expect(subjectsForGrade(grade, "library")).toEqual(["math", "french", "french-immersion", "social-studies"]);
+      expect(subjectsForGrade(grade, "library")).toEqual(["math", "english", "french", "french-immersion", "social-studies"]);
     }
     for (const grade of [7, 8]) {
-      expect(subjectsForGrade(grade, "library")).toEqual(["math", "french", "french-immersion", "history", "geography"]);
+      expect(subjectsForGrade(grade, "library")).toEqual(["math", "english", "french", "french-immersion", "history", "geography"]);
     }
   });
 

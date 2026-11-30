@@ -2,9 +2,6 @@
 
 import { useId, type ReactNode } from "react";
 
-// Small building blocks for the worksheet editor: labelled text fields,
-// editable lists and the little buttons that move and delete things.
-
 export function TextField({
   label,
   value,
@@ -87,7 +84,6 @@ export function NumberField({
   );
 }
 
-// A list of short texts (choices, answers, points…) that can grow and shrink.
 export function ListField({
   label,
   items,
@@ -109,7 +105,6 @@ export function ListField({
   max?: number;
   lang?: string;
   multiline?: boolean;
-  // Something shown before each item, like a radio button for the right choice.
   marker?: (index: number) => ReactNode;
 }) {
   return (
@@ -147,7 +142,6 @@ export function ListField({
   );
 }
 
-// A text field whose label is only for screen readers, for rows in a list.
 export function TextFieldBare({
   label,
   value,
@@ -212,7 +206,6 @@ export function IconButton({
   );
 }
 
-// Move up, move down and delete, for questions, sections and notes.
 export function ItemControls({
   name,
   index,

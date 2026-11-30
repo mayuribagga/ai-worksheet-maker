@@ -9,8 +9,7 @@ import { kindLabel, labelsFor, sheetLanguage } from "./worksheet/labels";
 import { SheetHeading } from "./worksheet/SheetHeading";
 import { WorksheetBody } from "./worksheet/WorksheetBody";
 
-// A worksheet laid out for printing on Letter paper: the worksheet, then the
-// same sheet with every answer filled in, starting on a new page.
+// The worksheet, then the answer key starting on a new page.
 export function PrintableWorksheet({
   worksheet,
   meta,
@@ -21,7 +20,7 @@ export function PrintableWorksheet({
   titleAs?: "h1" | "h2";
 }) {
   const description = describeTopic(meta.grade, meta.subject, meta.topicId);
-  const lang = sheetLanguage(meta.subject);
+  const lang = sheetLanguage(meta.subject, meta.language);
   const band = gradeBand(meta.grade);
   const labels = labelsFor(lang);
   const kindName = kindLabel(meta.kind, lang);
@@ -45,7 +44,6 @@ export function PrintableWorksheet({
   );
 }
 
-// One printed page with the branded header and footer.
 function Sheet({
   description,
   pageLabel,
@@ -82,7 +80,7 @@ function Sheet({
 
       <div className="flex-1 py-8 print:pb-0">{children}</div>
 
-      {/* On paper, page numbers come from the print stylesheet instead. */}
+      {/* Printed page numbers come from the print stylesheet. */}
       <footer className="flex justify-between border-t-2 border-line pt-2 text-xs text-muted print:hidden">
         <span className="flex items-center gap-1.5">
           <Sparkle className="h-3 w-3 text-blush" />

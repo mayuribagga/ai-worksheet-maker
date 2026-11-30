@@ -28,7 +28,6 @@ export default function LoginPage({ searchParams }: { searchParams: LoginSearchP
   );
 }
 
-// The sign-in form, remembering the page the visitor was trying to open.
 async function LoginForm({ searchParams }: { searchParams: LoginSearchParams }) {
   const { next } = await searchParams;
   return <AuthForm action={login} submitLabel="Sign in" pendingLabel="Signing in…" next={next} />;

@@ -3,11 +3,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isPremiumStatus, type SubscriptionRow } from "./plan";
 import { stripe } from "./stripe";
 
-// Copies a subscription from Stripe into the subscriptions table.
-//
-// Webhook events can arrive late, twice or out of order, so this always
-// fetches the subscription's current state from Stripe rather than trusting
-// the event, and the result is the same however many times it runs.
+// Webhook events can arrive late, twice or out of order, so always fetch the
+// current subscription from Stripe instead of trusting the event. Idempotent.
 
 export function rowFromSubscription(subscription: Stripe.Subscription, userId: string, now = new Date()): SubscriptionRow {
   // The billing period is on the subscription's item (one item: Premium).
@@ -69,8 +66,7 @@ export async function syncSubscription(subscriptionId: string, userIdHint?: stri
   return row;
 }
 
-// The Stripe customer for a user, created the first time they check out.
-// It's saved straight away so every later payment links back to them.
+// Saved straight away so every later payment links back to the user.
 export async function customerFor(userId: string, email: string | undefined): Promise<string> {
   const admin = createAdminClient();
   const { data, error } = await admin.from("subscriptions").select("stripe_customer_id").eq("user_id", userId).maybeSingle();
@@ -92,10 +88,8 @@ export async function customerFor(userId: string, email: string | undefined): Pr
   return saved?.stripe_customer_id ?? customer.id;
 }
 
-// A payment was flagged as likely fraud (an early fraud warning) or
-// disputed. Cancels the subscription it paid for straight away, so the card
-// isn't charged again and Premium ends, then records the change. Refunding
-// the payment is left to the owner, in the Stripe dashboard.
+// Cancel immediately so the card isn't charged again. Refunds are left to the
+// owner in the Stripe dashboard.
 export async function stopSubscriptionForPayment(paymentIntentId: string, reason: string): Promise<void> {
   // Follow Stripe's links: payment → invoice → subscription.
   const payments = await stripe().invoicePayments.list({

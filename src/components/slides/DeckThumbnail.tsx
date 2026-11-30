@@ -1,8 +1,6 @@
 import type { Deck } from "@/lib/deck";
 import { SlideView, type DeckContext } from "./SlideView";
 
-// A preview of a slideshow lesson for the saved list: the title slide on top
-// of the first teaching slide, like a small stack of slides.
 export function DeckThumbnail({ deck, context }: { deck: Deck; context: DeckContext }) {
   const total = deck.slides.length;
   const behind = deck.slides.findIndex((s, i) => i > 0 && (s.layout === "content" || s.layout === "table" || s.layout === "vocabulary"));

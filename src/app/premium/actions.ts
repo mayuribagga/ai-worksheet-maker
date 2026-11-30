@@ -6,7 +6,6 @@ import { currentPlan } from "@/lib/billing/plan-server";
 import { billingConfigured, premiumPriceId, stripe } from "@/lib/billing/stripe";
 import { customerFor } from "@/lib/billing/sync";
 
-// The site's address, for the links Stripe sends people back to.
 async function siteOrigin(): Promise<string> {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
   const h = await headers();
@@ -15,12 +14,9 @@ async function siteOrigin(): Promise<string> {
   return `${protocol}://${host}`;
 }
 
-// The label for this checkout flow in the Stripe dashboard, with the random
-// suffix Stripe asks for.
+// Stripe asks for a random suffix on integration identifiers.
 const integrationId = "premium-monthly-qwhtkzpa";
 
-// Sends the user to Stripe's secure checkout page to subscribe to Premium.
-// Stripe takes the payment; the webhook then records the subscription.
 export async function startCheckout(): Promise<void> {
   const plan = await currentPlan();
   if (!plan) {
@@ -38,11 +34,9 @@ export async function startCheckout(): Promise<void> {
       customer,
       client_reference_id: plan.userId,
       line_items: [{ price: premiumPriceId(), quantity: 1 }],
-      // Saved on the subscription, so every renewal and cancellation can be
-      // matched to the right account.
+      // Lets the webhook match renewals and cancellations to the account.
       subscription_data: { metadata: { user_id: plan.userId } },
       allow_promotion_codes: true,
-      // Labels these sessions in the Stripe dashboard, to compare checkout flows.
       integration_identifier: integrationId,
       success_url: `${origin}/account?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/premium?checkout=cancelled`,
@@ -54,9 +48,6 @@ export async function startCheckout(): Promise<void> {
   redirect(url ?? "/premium?checkout=error");
 }
 
-// Sends a subscriber to Stripe's billing portal, where they can update their
-// card, see receipts, or cancel. Cancelling keeps Premium until the end of
-// the month they've paid for.
 export async function openBillingPortal(): Promise<void> {
   const plan = await currentPlan();
   if (!plan) redirect("/login?next=/account");

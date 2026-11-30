@@ -7,8 +7,7 @@ import { cacheLife } from "next/cache";
 const PRODUCT_HOST = "www.teacherspayteachers.com";
 const IMAGE_HOST = "ecdn.teacherspayteachers.com";
 
-// Returns the product's cover image URL, or null if it can't be found.
-// Cached for a day, so TPT is contacted at most about once a day per product.
+// Cached for a day, so each product page is fetched at most about once a day.
 export async function getCoverImage(productUrl: string): Promise<string | null> {
   "use cache";
   cacheLife("days");
@@ -34,8 +33,7 @@ export async function getCoverImage(productUrl: string): Promise<string | null> 
   }
 }
 
-// Finds the og:image (or twitter:image) in a page's HTML.
-// Only accepts images hosted on TPT's own image server.
+// Only accepts images on TPT's own image server.
 export function findCoverImage(html: string): string | null {
   for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
     const key = attribute(tag, "property") ?? attribute(tag, "name");

@@ -1,7 +1,5 @@
 import type { SubjectId } from "./subjects";
 
-// The kinds of learning resource the site can make for a topic.
-// Every kind comes with an answer key.
 export type ResourceKind = "worksheet" | "practice" | "quiz" | "test" | "notes" | "reading" | "slides";
 
 // Everything except slides is a printable sheet of questions.
@@ -13,7 +11,6 @@ export function isWorksheetKind(kind: ResourceKind): kind is WorksheetKind {
 
 export type ResourceKindInfo = {
   name: string;
-  // What students get, in one line.
   description: string;
   // Instructions for Claude: what this kind of resource should contain.
   recipe: string;

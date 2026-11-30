@@ -1,19 +1,23 @@
-import { findTopic, grades, subjectsForGrade, type SubjectId } from "@/data/curriculum";
+import { findTopic, grades, isBilingualSubject, subjectsForGrade, type Language, type SubjectId } from "@/data/curriculum";
 import { isResourceKind, kindsFor, type ResourceKind } from "@/data/resource-kinds";
 
-// What the worksheet maker's form has selected.
 export type FormChoices = {
   grade: number;
   subject: SubjectId;
   topicId: string;
   kind: ResourceKind;
   focus: string;
+  language: Language;
 };
 
-export const defaultChoices: FormChoices = { grade: 4, subject: "math", topicId: "", kind: "worksheet", focus: "" };
+export const defaultChoices: FormChoices = { grade: 4, subject: "math", topicId: "", kind: "worksheet", focus: "", language: "en" };
 
-// Turns ?grade=4&subject=math&topic=fractions&kind=quiz into form choices,
-// ignoring anything that isn't a real grade, subject, topic or kind.
+// Choices in the URL (library link, refresh, shared link) win over remembered ones.
+export function hasChoices(params: Record<string, string | string[] | undefined>): boolean {
+  return ["grade", "subject", "topic"].some((key) => typeof params[key] === "string" && params[key] !== "");
+}
+
+// Parses ?grade=4&subject=math&topic=fractions&kind=quiz&lang=fr, dropping invalid values.
 export function choicesFrom(params: Record<string, string | string[] | undefined>): FormChoices {
   const value = (key: string) => (typeof params[key] === "string" ? params[key] : "");
   let grade = Number(value("grade"));
@@ -37,5 +41,6 @@ export function choicesFrom(params: Record<string, string | string[] | undefined
     topicId: topic?.id ?? "",
     kind: isResourceKind(kind) && kindsFor(subject).includes(kind) ? kind : "worksheet",
     focus: topic?.subtopics.includes(value("focus")) ? value("focus") : "",
+    language: isBilingualSubject(subject) && value("lang") === "fr" ? "fr" : "en",
   };
 }

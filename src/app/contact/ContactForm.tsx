@@ -9,7 +9,7 @@ const initialState: ContactState = {};
 const MESSAGE_MAX = 5000;
 
 export function ContactForm() {
-  // Changing the key starts a fresh form after a message is sent.
+  // Bumping the key resets the form after a successful send.
   const [formKey, setFormKey] = useState(0);
   return <MessageForm key={formKey} onSendAnother={() => setFormKey((k) => k + 1)} />;
 }
@@ -88,7 +88,7 @@ function MessageForm({ onSendAnother }: { onSendAnother: () => void }) {
         </span>
       </label>
 
-      {/* Spam trap: hidden from people, but bots fill it in. */}
+      {/* Honeypot: hidden from people, bots fill it in. */}
       <div aria-hidden className="absolute -left-[9999px]">
         <label>
           Leave this empty

@@ -1,17 +1,10 @@
-import { courseFor, subjectNames, type Topic } from "@/data/curriculum";
+import { courseFor, isBilingualSubject, subjectNames, type Language, type Topic } from "@/data/curriculum";
 import type { SubjectId } from "@/data/subjects";
 import { bandProfiles, gradeBand, type GradeBand } from "./grade-bands";
-import { diagramHints, drawingGuide, mathNumbers } from "./worksheet-prompt";
+import { diagramHints, drawingGuide, immersionGuide, mathNumbers } from "./worksheet-prompt";
 
-// The instructions Claude gets for a slideshow lesson.
-//
-// The guide describes what makes the lesson decks Mayuri teaches with work
-// (French grammar and vocabulary decks, geography and history lessons): one
-// idea per slide, goals the class can see, pictures that carry meaning,
-// colour-coded tables, timelines for verb tenses and events, definitions,
-// worked examples before practice, and a closing that leads into the
-// worksheet. It describes their qualities in general terms; none of their
-// content is reused.
+// Based on what makes the decks Mayuri teaches with work. It describes their
+// qualities in general terms; none of their content is reused.
 export const slideGuide = `You write slideshow lessons that Ontario elementary teachers present to their class, following the Ontario curriculum. They should feel like a lesson an experienced Ontario teacher planned for one specific grade: clear, warm and engaging, with nothing a teacher would need to fix before presenting it.
 
 What good lesson slides do:
@@ -79,9 +72,8 @@ function range([low, high]: [number, number]): string {
   return `${low} to ${high}`;
 }
 
-// The message that asks for one slideshow lesson.
-export function buildDeckRequest(options: { grade: number; subject: SubjectId; topic: Topic; focus?: string }): string {
-  const { grade, subject, topic, focus } = options;
+export function buildDeckRequest(options: { grade: number; subject: SubjectId; topic: Topic; focus?: string; language?: Language }): string {
+  const { grade, subject, topic, focus, language } = options;
   const course = courseFor(grade, subject);
   const band = gradeBand(grade);
   const profile = bandProfiles[band];
@@ -118,7 +110,16 @@ export function buildDeckRequest(options: { grade: number; subject: SubjectId; t
     "7. summary: what we learned, and an exit ticket question.",
   );
 
-  lines.push("", languageGuide(subject, grade, band));
+  if (isBilingualSubject(subject) && language === "fr") {
+    // A French Immersion lesson: goals and notes in French as well.
+    const guide = languageGuide(subject, grade, band).replace(
+      "Learning goals start 'We are learning to…' and success criteria 'I can…'.",
+      "Learning goals start 'Nous apprenons à…' and success criteria 'Je peux…'. Write the speaker notes in French too.",
+    );
+    lines.push("", guide, "", immersionGuide(subject, grade));
+  } else {
+    lines.push("", languageGuide(subject, grade, band));
+  }
   lines.push("", "Save it with the save_slides tool.");
   return lines.join("\n");
 }

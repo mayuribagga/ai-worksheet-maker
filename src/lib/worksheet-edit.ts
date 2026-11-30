@@ -1,8 +1,5 @@
 import { parseWorksheet, worksheetSchema, type NoteBlock, type Question, type Section, type Worksheet } from "./worksheet";
 
-// Helpers for editing a worksheet by hand: blank questions and sections to
-// add, and checks that explain what to fix in plain words.
-
 export const questionTypes: { type: Question["type"]; name: string }[] = [
   { type: "multiple-choice", name: "Multiple choice" },
   { type: "true-false", name: "True or false" },
@@ -49,7 +46,6 @@ export function blankNote(): NoteBlock {
   return { heading: "", points: [""] };
 }
 
-// Plain names for the fields in the worksheet's shape.
 const fieldNames: Record<string, string> = {
   title: "the title",
   instructions: "the instructions",
@@ -98,8 +94,6 @@ function fieldOf(path: PropertyKey[]): string {
   return "a field";
 }
 
-// What's wrong with an edited worksheet, in words a teacher understands,
-// or undefined if it's ready to save.
 export function findEditProblem(input: unknown): string | undefined {
   const result = worksheetSchema.safeParse(input);
   if (!result.success) {
@@ -126,8 +120,7 @@ export function findEditProblem(input: unknown): string | undefined {
   return "problem" in parsed ? parsed.problem : undefined;
 }
 
-// Removes stray spaces at the start and end of every piece of text, so a
-// field with only spaces counts as empty.
+// Trim every string so a field of only spaces counts as empty.
 export function tidyWorksheet(worksheet: Worksheet): Worksheet {
   return JSON.parse(JSON.stringify(worksheet), (_key, value) => (typeof value === "string" ? value.trim() : value));
 }

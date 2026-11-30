@@ -4,7 +4,6 @@ import { getCoverImage } from "@/lib/tpt";
 import { ExternalIcon } from "./Icons";
 import { Sparkle } from "./Sparkle";
 
-// A course's lessons in order, joined by a dashed line.
 export function LessonPath({ lessons }: { lessons: Resource[] }) {
   return (
     <ol className="relative flex flex-col gap-3">

@@ -31,7 +31,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${fraunces.variable} ${sniglet.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans" suppressHydrationWarning>
-        {/* The first thing keyboard users reach: jumps past the header links. */}
         <a
           href="#content"
           className="sr-only rounded-full bg-ink px-5 py-2.5 font-display text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"

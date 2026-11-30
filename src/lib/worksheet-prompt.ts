@@ -1,11 +1,10 @@
-import { courseFor, subjectNames, type Topic } from "@/data/curriculum";
+import { courseFor, isBilingualSubject, subjectNames, type Language, type Topic } from "@/data/curriculum";
 import { resourceKinds, type WorksheetKind } from "@/data/resource-kinds";
 import type { SubjectId } from "@/data/subjects";
 import { bandProfiles, gradeBand, type GradeBand } from "./grade-bands";
 import { pictureNames } from "./pictures";
 import { pickBlueprint, pickGenre } from "./worksheet-blueprints";
 
-// The drawings and pictures the site can show, shared by worksheets and slides.
 export const drawingGuide = `- pictures: groups of pictures to count, add (+) or take away (−). One picture with count 1 works as a simple illustration.
 - picture-cards: pictures with their words, for vocabulary and sorting. A card without a word leaves a line for students to write it.
 - ten-frame: counters in a ten-frame (up to 20).
@@ -28,12 +27,7 @@ Every drawing must match its question exactly: the numbers, labels and answer mu
 
 Pictures you can use (use these names exactly): ${pictureNames.join(", ")}.`;
 
-// The instructions Claude gets for every resource.
-//
-// The style guide describes what makes a good classroom worksheet, based on
-// a review of worksheets Mayuri uses with her students (French geography
-// workbooks, history quizzes, grammar practice, picture-based math pages for
-// young children, morning work, problem sets and reading packs). It describes
+// Based on a review of worksheets Mayuri uses with her students. It describes
 // their qualities in general terms; none of their content is reused.
 export const styleGuide = `You write classroom resources for Ontario elementary students that follow the Ontario curriculum. They should read like materials an experienced Ontario teacher designed for one specific grade, not like generic quiz questions. A tutor or teacher should feel comfortable handing it to a student as is.
 
@@ -80,6 +74,21 @@ function subjectGuide(subject: SubjectId, grade: number, band: GradeBand): strin
               : "- Include multi-step and non-routine problems, data or algebraic reasoning, and questions that ask students to justify, generalize or evaluate a strategy.",
         "- Use show-your-work questions for calculations, with a step-by-step solution in the answer key.",
         "- Check every calculation twice.",
+      ].join("\n");
+
+    case "english":
+      return [
+        "English (Language) resources, following the Ontario Language curriculum (2023):",
+        band === "early"
+          ? "- Build phonics and word work around pictures: picture cards to name, sort by sound, rhyme or count syllables, and fill-ins with a word bank. Reading is a few short, decodable sentences about familiar things. Writing is one complete sentence with a capital letter and a period."
+          : band === "primary"
+            ? "- Mix word work (prefixes, suffixes, parts of speech) with a short original text to read, questions about characters, main idea and inferences, and a short paragraph to write."
+            : band === "junior"
+              ? "- Use an original passage (story, article or poem) that students read closely, with questions that ask for evidence from the text, a grammar or word-study section with a rule box, and a written response with success criteria."
+              : "- Use a rich original text or excerpt to analyze (theme, characterization, author's craft, argument and bias), precise grammar and punctuation practice, and an extended written response (literary paragraph or argument) with clear success criteria.",
+        "- Write every passage yourself; never reproduce copyrighted texts. Public-domain texts (such as Shakespeare) may be quoted.",
+        "- For grammar and conventions, start with a rule box that gives the rule and examples, then practice, then use it in the student's own writing.",
+        "- Include diverse authors' perspectives and contexts, including First Nations, Métis and Inuit voices, accurately and respectfully.",
       ].join("\n");
 
     case "french": {
@@ -182,6 +191,9 @@ const diagramRules: { pattern: RegExp; grades: [number, number]; subjects?: Subj
   { pattern: /then and now|traditions|past|compare|similarit|differen|needs and wants/i, grades: [1, 8], drawings: "Venn diagrams and picture cards to sort" },
   { pattern: /community|neighbourhood|local|regions|provinces|landforms|physical/i, grades: [1, 6], subjects: ["social-studies"], drawings: "grid maps with pictures" },
   { pattern: /pass[ée] compos[ée]|imparfait|futur|temps|tense|conditionnel|plus-que-parfait/i, grades: [4, 8], drawings: "a timeline of past, present and future (hier, aujourd'hui, demain)" },
+  { pattern: /beginning, middle|sequenc|plot|recount|instructions|narrative|short stor/i, grades: [1, 8], subjects: ["english"], drawings: "flow charts for the order of events or steps (beginning, middle and end; first, next, last)" },
+  { pattern: /rhym|syllable|vowel|letter|digraph|blend|word famil|plural|compound|high-frequency|naming words/i, grades: [1, 3], subjects: ["english"], drawings: "picture cards with the words, or blank cards for students to write the word" },
+  { pattern: /character|perspective|point of view|comparing two/i, grades: [2, 8], subjects: ["english"], drawings: "Venn diagrams to compare characters, texts or perspectives" },
   { pattern: /food|animals|clothing|colours|family|weather|numbers|classroom|school|sports|body|community|places|transport|vocabulary|vocabulaire|nourriture|vêtements/i, grades: [1, 6], subjects: ["french", "french-immersion"], drawings: "picture cards with the French words, and matching with pictures" },
 ];
 
@@ -193,21 +205,43 @@ export function diagramHints(subject: SubjectId, grade: number, topic: Topic): s
   return [...new Set(hints)];
 }
 
+const immersionTerms: Partial<Record<SubjectId, string>> = {
+  science: "les êtres vivants, la matière, l'énergie, les structures et mécanismes, les systèmes de la Terre et de l'espace",
+  "social-studies": "la collectivité, le patrimoine et l'identité, les Premières Nations, les Métis et les Inuits",
+  history: "la Nouvelle-France, l'Amérique du Nord britannique, la Confédération, les Premières Nations, les Métis et les Inuits",
+  geography: "la densité de population, les ressources naturelles, le développement durable, la qualité de vie",
+  "history-geography": "la Nouvelle-France, la Confédération, la densité de population, les ressources naturelles",
+};
+
+export function immersionGuide(subject: SubjectId, grade: number): string {
+  return [
+    `Language: French (French Immersion). Ontario French Immersion students learn ${subjectNames[subject]} in French, so write the whole resource in French: the title, instructions, passages, questions, answer choices, drawings' labels, the answer key and explanations. Don't add English translations.`,
+    `- Use the French subject vocabulary taught in Ontario immersion and French-language classrooms (for example: ${immersionTerms[subject] ?? "the subject's usual French terms"}). Define new terms in context the first time they appear.`,
+    grade <= 3
+      ? "- Immersion students in Grades 1 to 3 are still building their French: use short, simple sentences and everyday words, with pictures to support meaning."
+      : grade <= 6
+        ? "- Immersion students' French is strong but not a first language: keep sentences clear and direct, and avoid rare words when a common one works."
+        : "- Use the academic French expected in Grades 7 and 8 immersion, with clear sentences and precise subject terms.",
+    "- Use correct grammar, accents and French punctuation spacing (a space before : ; ! ?). Use French number formatting (a space for thousands and a comma for decimals: 12 500,5).",
+  ].join("\n");
+}
+
 function range([low, high]: [number, number]): string {
   return `${low} to ${high}`;
 }
 
-// The message that asks for one resource. `random` picks the design and,
-// for reading, the kind of passage; tests pass a fixed one.
+// `random` picks the design and, for reading, the kind of passage; tests pass
+// a fixed one.
 export function buildRequest(options: {
   grade: number;
   subject: SubjectId;
   topic: Topic;
   kind: WorksheetKind;
   focus?: string;
+  language?: Language;
   random?: () => number;
 }): string {
-  const { grade, subject, topic, kind, focus, random = Math.random } = options;
+  const { grade, subject, topic, kind, focus, language, random = Math.random } = options;
   const course = courseFor(grade, subject);
   const kindInfo = resourceKinds[kind];
   const band = gradeBand(grade);
@@ -255,6 +289,7 @@ export function buildRequest(options: {
   }
 
   lines.push("", subjectGuide(subject, grade, band));
+  if (isBilingualSubject(subject) && language === "fr") lines.push("", immersionGuide(subject, grade));
   lines.push("", "Save it with the save_worksheet tool.");
   return lines.join("\n");
 }

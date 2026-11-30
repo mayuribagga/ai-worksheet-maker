@@ -3,8 +3,6 @@ import { formatDate, planFrom, type SubscriptionRow } from "@/lib/billing/plan";
 import { createClient } from "@/lib/supabase/server";
 import { AccountMenu } from "./AccountMenu";
 
-// Right side of the header: sign in / create account, or the main action
-// and the account menu for signed-in users.
 export async function AuthStatus() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
@@ -24,7 +22,6 @@ export async function AuthStatus() {
     );
   }
 
-  // Row-level security returns only this user's subscription, if any.
   const { data: subscription } = await supabase
     .from("subscriptions")
     .select("status, stripe_customer_id, current_period_end, cancel_at")
@@ -49,8 +46,7 @@ export async function AuthStatus() {
   );
 }
 
-// The name the user gave at sign-up, or the start of their email for older
-// accounts that don't have one (e.g. "meghankb06" for meghankb06@gmail.com).
+// Older accounts have no saved name, so fall back to the start of the email.
 function displayName(savedName: unknown, email: string): string {
   if (typeof savedName === "string" && savedName.trim()) return savedName.trim();
   return email.split("@")[0];

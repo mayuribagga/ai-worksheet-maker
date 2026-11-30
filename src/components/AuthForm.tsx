@@ -9,13 +9,10 @@ type AuthFormProps = {
   action: (formData: FormData) => Promise<void>;
   submitLabel: string;
   pendingLabel: string;
-  // true on the sign-up page: shows the password rules and checks them
   isNewPassword?: boolean;
-  // Where to go after signing in, e.g. the page a visitor was trying to open
   next?: string;
 };
 
-// Email and password form shared by the sign-in and sign-up pages.
 export function AuthForm({ action, submitLabel, pendingLabel, isNewPassword = false, next }: AuthFormProps) {
   const [password, setPassword] = useState("");
   const inputClass =
@@ -50,8 +47,7 @@ export function AuthForm({ action, submitLabel, pendingLabel, isNewPassword = fa
         />
       </label>
 
-      {/* The rules show from the start and are read out with the password
-          field, so nobody has to guess them. */}
+      {/* Rules are shown up front and read out with the field. */}
       {isNewPassword && (
         <ul id="password-rules" className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
           {passwordRules.map((rule) => {

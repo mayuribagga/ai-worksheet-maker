@@ -57,7 +57,6 @@ export default async function ResourcesPage() {
               </h2>
               <p className="mt-1 text-muted">{python.intro}</p>
             </div>
-            {/* The full course bundle, featured above the individual lessons. */}
             <a
               href={pythonBundle.url}
               target="_blank"

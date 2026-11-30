@@ -13,9 +13,7 @@ function normalize(text: string) {
     .toLowerCase();
 }
 
-// A grade and subject's topics, grouped by strand. Topics can be filtered by
-// strand or by typing, and opened to see their subtopics.
-// `counts` is how many resources the signed-in user has made for each topic.
+// `counts`: how many resources the user has made per topic.
 export function TopicBrowser({
   grade,
   subject,
@@ -146,8 +144,7 @@ function TopicCard({
       className="group/card flex h-full flex-col rounded-2xl border-2 border-line bg-white transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-lilac hover:shadow-[0_5px_0_0_var(--color-lilac)]"
     >
       <div className="flex items-start justify-between gap-3 px-5 pt-4">
-        {/* French Immersion topics are written in French, so screen readers
-            switch to a French voice for them. */}
+        {/* lang="fr" so screen readers switch to a French voice. */}
         <h3 lang={lang} className="font-display text-lg leading-snug font-bold text-ink">
           <Link href={libraryHref(grade, subject, id)} className="hover:underline">
             {name}
@@ -161,7 +158,7 @@ function TopicCard({
         )}
       </div>
 
-      {/* Opens on its own while filtering, so matching subtopics are visible. */}
+      {/* Forced open while filtering so matching subtopics show. */}
       <details open={open || undefined} className="group/details flex-1 px-5 pt-1 pb-2">
         <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-full py-1 text-sm text-muted transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">
           <span

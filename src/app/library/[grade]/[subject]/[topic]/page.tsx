@@ -60,7 +60,6 @@ export default async function TopicPage({ params }: PageProps<"/library/[grade]/
   const style = subjectStyles[subject];
   const { previous, next } = neighbours(grade, subject, topic.id);
   const products = resourcesFor(grade, subject, topic.id);
-  // French Immersion topics are written in French.
   const lang = subject === "french-immersion" ? "fr" : undefined;
 
   return (
@@ -90,7 +89,6 @@ export default async function TopicPage({ params }: PageProps<"/library/[grade]/
       </div>
 
       <div className="grid items-start gap-10 lg:grid-cols-[20rem_1fr]">
-        {/* What the topic covers. Each subtopic can be the focus of a worksheet. */}
         <aside className="card flex flex-col gap-4 p-5 lg:sticky lg:top-24">
           <h2 className="font-display text-lg font-bold text-ink">What this topic covers</h2>
           <ul className="flex flex-col gap-1">
@@ -150,8 +148,6 @@ export default async function TopicPage({ params }: PageProps<"/library/[grade]/
   );
 }
 
-// One card per kind of resource, each opening the worksheet maker with
-// this topic and kind already chosen.
 function ResourceKinds({ grade, subject, topic }: { grade: number; subject: SubjectId; topic: Topic }) {
   return (
     <section aria-labelledby="make-heading" className="flex flex-col gap-5">
@@ -198,7 +194,6 @@ function ResourceKinds({ grade, subject, topic }: { grade: number; subject: Subj
 
 const dateFormat = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "America/Toronto" });
 
-// The signed-in user's resources for this topic, or an invitation to sign up.
 async function SavedResources({ grade, subject, topic }: { grade: number; subject: SubjectId; topic: Topic }) {
   const saved = await savedForTopic(grade, subject, topic.id);
 

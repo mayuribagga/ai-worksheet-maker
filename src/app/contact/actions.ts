@@ -16,7 +16,7 @@ const messageSchema = z.object({
 export type ContactState = {
   sent?: boolean;
   error?: string;
-  // Sent back after an error so the form keeps what the person typed.
+  // Echoed back on error so the form keeps what was typed.
   values?: { name: string; email: string; message: string };
 };
 
@@ -24,8 +24,7 @@ export async function sendMessage(
   _previousState: ContactState,
   formData: FormData,
 ): Promise<ContactState> {
-  // A hidden field that people never see. Spam bots fill in every field,
-  // so if it has a value, pretend it worked and quietly drop the message.
+  // Honeypot was filled in: pretend it worked and drop the message.
   if (formData.get("website")) {
     return { sent: true };
   }

@@ -1,6 +1,5 @@
-// Everything the site knows about the Ontario curriculum, in one place:
-// the library's grades, subjects and topics, plus Science for the
-// worksheet maker. Pages and components should import from here.
+// Single entry point for curriculum data (the library plus Science).
+// Import from here rather than from ./library.
 import { slugify, type Course, type Topic } from "./library/build";
 import { libraryCourses } from "./library";
 import { findLegacyTopic, scienceTopics } from "./legacy-topics";
@@ -8,11 +7,16 @@ import { librarySubjects, subjectNames, worksheetSubjects, type SubjectId } from
 
 export type { Course, Strand, Topic } from "./library/build";
 export {
+  bilingualSubjects,
   grades,
+  isBilingualSubject,
+  languageNames,
   librarySubjects,
+  resourceLanguage,
   subjectBlurbs,
   subjectNames,
   worksheetSubjects,
+  type Language,
   type SubjectId,
 } from "./subjects";
 
@@ -39,8 +43,6 @@ export function courseFor(grade: number, subject: string): Course | undefined {
   return allCourses.find((c) => c.grade === grade && c.subject === subject);
 }
 
-// The subjects offered in a grade: library subjects only, or every subject
-// the worksheet maker can do.
 export function subjectsForGrade(grade: number, scope: "library" | "worksheets" = "worksheets"): SubjectId[] {
   const subjects = scope === "library" ? librarySubjects : worksheetSubjects;
   return subjects.filter((subject) => courseFor(grade, subject));
@@ -61,8 +63,7 @@ export type TopicDescription = {
   strand?: string;
 };
 
-// The parts of a topic's description, for showing as separate labels.
-// Falls back to the old topic lists for worksheets saved before the library.
+// Falls back to the legacy topic lists for worksheets saved before the library.
 export function describeTopic(grade: number, subject: string, topicId: string): TopicDescription {
   const topic = findTopic(grade, subject, topicId) ?? findLegacyTopic(grade, subject, topicId);
   return {
@@ -80,7 +81,6 @@ export type SubjectSummary = {
   topicCount: number;
 };
 
-// For each subject: which grades it covers and how many topics it has.
 export function subjectSummaries(scope: "library" | "worksheets" = "worksheets"): SubjectSummary[] {
   const subjects = scope === "library" ? librarySubjects : worksheetSubjects;
   return subjects.map((subject) => {
@@ -102,7 +102,6 @@ export function totalTopicCount(scope: "library" | "worksheets" = "worksheets"):
 export { generateHref, libraryHref, parseGradeSlug } from "./links";
 export { slugify };
 
-// One row per library topic, for searching.
 export type SearchEntry = {
   grade: number;
   subject: SubjectId;
@@ -127,8 +126,6 @@ export function librarySearchIndex(): SearchEntry[] {
   );
 }
 
-// The topics before and after one topic in its grade and subject, for
-// "previous" and "next" links.
 export function neighbours(grade: number, subject: string, topicId: string) {
   const list = topicsFor(grade, subject);
   const i = list.findIndex((t) => t.id === topicId);

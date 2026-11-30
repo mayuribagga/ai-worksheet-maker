@@ -1,7 +1,6 @@
 import type { Deck } from "../deck";
 import type { WorksheetMeta } from "../worksheet";
 
-// Example slideshow lessons for tests and previews, one per age group style.
 export const deckFixtures: { name: string; meta: WorksheetMeta; deck: Deck }[] = [
   {
     name: "Grade 5 Core French: -er verbs",

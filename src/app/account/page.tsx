@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { communityPoints, LibraryWindow } from "@/components/CommunityShowcase";
 import { CheckIcon } from "@/components/Icons";
+import { Sparkle } from "@/components/Sparkle";
 import { SubmitButton } from "@/components/SubmitButton";
 import { formatDate, PREMIUM_PRICE, type Plan } from "@/lib/billing/plan";
 import { currentPlan, generationsLeft } from "@/lib/billing/plan-server";
@@ -35,10 +37,9 @@ export default function AccountPage({ searchParams }: PageProps<"/account">) {
 async function AccountDetails({ searchParams }: { searchParams: PageProps<"/account">["searchParams"] }) {
   const params = await searchParams;
   let plan = await currentPlan();
-  if (!plan) return null; // The proxy sends signed-out visitors to sign in.
+  if (!plan) return null; // proxy.ts redirects signed-out users
 
-  // Coming back from checkout: record the new subscription straight away,
-  // instead of waiting for Stripe's webhook, so Premium works immediately.
+  // Back from Checkout: sync now instead of waiting for the webhook.
   const sessionId = typeof params.session_id === "string" ? params.session_id : undefined;
   if (params.checkout === "success" && sessionId && !plan.premium && billingConfigured()) {
     try {
@@ -122,8 +123,10 @@ function PlanCard({ plan }: { plan: Plan }) {
           <p className="text-muted">Your Premium subscription ended{date ? ` on ${date}` : ""}. Everything you made is still saved.</p>
         )}
         <p className="text-muted">
-          Upgrade to Premium for unlimited worksheets, tests and slideshow lessons, for {PREMIUM_PRICE} a month.
+          Upgrade to Premium for unlimited worksheets, tests and slideshow lessons, and the community library, for{" "}
+          {PREMIUM_PRICE} a month.
         </p>
+        <CommunityTeaser />
         <div className="flex flex-wrap items-center gap-3">
           <form action={startCheckout}>
             <SubmitButton label={`Upgrade to Premium, ${PREMIUM_PRICE}/month`} pendingLabel="Opening secure checkout…" />
@@ -171,8 +174,18 @@ function PlanCard({ plan }: { plan: Plan }) {
         <p className="text-muted">
           {plan.state === "cancelling"
             ? `You've cancelled, so you won't be charged again. You keep unlimited generations until ${date ?? "the end of this month"}.`
-            : `${PREMIUM_PRICE} a month, with unlimited worksheets and lessons.`}
+            : `${PREMIUM_PRICE} a month, with unlimited worksheets and lessons and the community library.`}
         </p>
+        <Link
+          href="/community"
+          className="flex items-center gap-3 self-start rounded-2xl border-2 border-line bg-paper px-4 py-3 text-ink transition-colors hover:border-lilac"
+        >
+          <Sparkle className="h-5 w-5 shrink-0 text-royal" />
+          <span>
+            <span className="block font-display font-bold">Browse the community library</span>
+            <span className="text-sm text-muted">Worksheets and lessons other teachers have shared</span>
+          </span>
+        </Link>
         <div className="flex flex-col items-start gap-2">
           <form action={openBillingPortal}>
             <SubmitButton
@@ -193,5 +206,33 @@ function PlanCard({ plan }: { plan: Plan }) {
         </div>
       </div>
     </section>
+  );
+}
+
+function CommunityTeaser() {
+  return (
+    <div className="grid items-center gap-5 rounded-2xl border-2 border-lilac/60 bg-lilac/10 p-5 sm:grid-cols-[1fr_1.1fr]">
+      <div className="flex flex-col gap-3">
+        <h3 className="flex items-center gap-2 font-display text-lg font-bold text-royal">
+          <Sparkle className="h-4 w-4" />
+          The community library
+        </h3>
+        <p className="text-sm text-muted">
+          Browse worksheets, tests and lessons that other Premium teachers have shared, for ideas or to teach with.
+        </p>
+        <ul className="flex flex-col gap-1.5 text-sm text-text">
+          {communityPoints.map((point) => (
+            <li key={point} className="flex items-start gap-2">
+              <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-royal" />
+              {point}
+            </li>
+          ))}
+        </ul>
+        <Link href="/community" className="link self-start text-sm">
+          Peek inside the library
+        </Link>
+      </div>
+      <LibraryWindow compact className="min-w-0 shadow-[0_6px_0_0_var(--color-royal)]" />
+    </div>
   );
 }

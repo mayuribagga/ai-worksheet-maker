@@ -2,15 +2,8 @@ import { z } from "zod";
 import { bandProfiles, gradeBand } from "./grade-bands";
 import { checkVisual, picture, text, visual } from "./worksheet";
 
-// The shape of a slideshow lesson. Like worksheets, Claude replies in exactly
-// this shape (through a tool) and the reply is checked before it's used.
-//
-// The slide layouts come from the lesson decks Mayuri teaches with: a title
-// slide with a picture, learning goals and success criteria, a minds-on
-// question, one idea per teaching slide (with pictures, colour-coded tables,
-// comparisons, timelines and other drawings), definition slides, worked
-// examples, practice the class does together, a quick check and a closing
-// summary that leads into the worksheet. Every slide has speaker notes.
+// Claude replies in this shape through a tool, and the reply is validated
+// before use. The layouts are modelled on the decks Mayuri teaches with.
 
 const notes = text(
   "Speaker notes for the teacher: what to say, questions to ask the class, and what to listen for. 2 to 5 sentences.",
@@ -191,7 +184,6 @@ export function slidePoints(s: Slide): string[] {
   }
 }
 
-// The slide's main words, for headings, thumbnails and screen readers.
 export function slideHeading(s: Slide): string {
   switch (s.layout) {
     case "title":
@@ -205,15 +197,13 @@ export function slideHeading(s: Slide): string {
   }
 }
 
-// Slides whose answers the teacher reveals.
 export function hasAnswers(s: Slide): boolean {
   return s.layout === "practice" || s.layout === "check";
 }
 
 const words = (t: string) => t.split(/\s+/).filter(Boolean).length;
 
-// Checks the lesson's structure and that it fits the students' age. There's
-// some leeway, since a good lesson doesn't need to hit the numbers exactly.
+// Some leeway: a good lesson doesn't need to hit the numbers exactly.
 export function checkDeck(deck: Deck, grade: number): string | undefined {
   const band = gradeBand(grade);
   const profile = bandProfiles[band];

@@ -1,8 +1,6 @@
 import { resourceKinds, type ResourceKind } from "@/data/resource-kinds";
-import type { SubjectId } from "@/data/subjects";
+import { resourceLanguage, type SubjectId } from "@/data/subjects";
 
-// Words printed on the worksheet itself. French resources get French labels,
-// like the sheets students see in class.
 const en = {
   name: "Name",
   date: "Date",
@@ -41,8 +39,8 @@ export function labelsFor(lang: "en" | "fr"): SheetLabels {
   return lang === "fr" ? fr : en;
 }
 
-export function sheetLanguage(subject: SubjectId): "en" | "fr" {
-  return subject === "french" || subject === "french-immersion" ? "fr" : "en";
+export function sheetLanguage(subject: SubjectId, language?: string | null): "en" | "fr" {
+  return resourceLanguage(subject, language);
 }
 
 const frenchKindNames: Record<ResourceKind, string> = {
@@ -55,7 +53,6 @@ const frenchKindNames: Record<ResourceKind, string> = {
   slides: "Diaporama",
 };
 
-// The kind of resource, as printed on the sheet.
 export function kindLabel(kind: ResourceKind, lang: "en" | "fr"): string {
   return lang === "fr" ? frenchKindNames[kind] : resourceKinds[kind].name;
 }

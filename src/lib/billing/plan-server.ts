@@ -2,8 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { DAILY_LIMIT_ENABLED } from "@/lib/limits";
 import { planFrom, type Plan, type SubscriptionRow } from "./plan";
 
-// The signed-in user's plan, read with their own login (row-level security
-// lets them see only their own subscription). Null when signed out.
+// RLS limits this to the user's own subscription. Null when signed out.
 export async function currentPlan(): Promise<(Plan & { userId: string; email?: string }) | null> {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
@@ -16,8 +15,7 @@ export async function currentPlan(): Promise<(Plan & { userId: string; email?: s
   return { ...planFrom(row ?? null), userId: data.claims.sub, email: data.claims.email };
 }
 
-// How many generations the user has left today: null for Premium (no
-// limit) or when the limit is off, undefined if it couldn't be checked.
+// null for Premium or when the limit is off; undefined if the check failed.
 export async function generationsLeft(): Promise<number | null | undefined> {
   if (!DAILY_LIMIT_ENABLED) return null;
   const supabase = await createClient();

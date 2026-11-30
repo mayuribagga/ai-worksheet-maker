@@ -4,8 +4,7 @@ import { getCoverImage } from "@/lib/tpt";
 import { ExternalIcon } from "./Icons";
 import { Sparkle } from "./Sparkle";
 
-// One Teachers Pay Teachers product, linking to its page.
-// The cover comes from TPT automatically, unless an image is set in resources.ts.
+// Cover comes from TPT unless `image` is set in resources.ts.
 export async function ResourceCard({ resource }: { resource: Resource }) {
   const image = resource.image ?? (await getCoverImage(resource.url));
 
@@ -30,7 +29,7 @@ export async function ResourceCard({ resource }: { resource: Resource }) {
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 border-t-2 border-line p-5">
-        {/* The negative margin cancels the pill's padding so its text lines up with the title. */}
+        {/* Negative margin lines the pill's text up with the title. */}
         <span className="-ml-2.5 w-fit rounded-full bg-paper px-2.5 py-0.5 text-xs text-royal">
           {resource.format}
         </span>

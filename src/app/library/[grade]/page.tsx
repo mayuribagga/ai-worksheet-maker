@@ -49,8 +49,7 @@ export default async function GradePage({ params }: PageProps<"/library/[grade]"
           const topicCount = course.strands.reduce((n, s) => n + s.topics.length, 0);
           return (
             <li key={subject}>
-              {/* Each subject is a book: a coloured spine on the left. The whole
-                  card opens the subject; the worksheet link sits above it. */}
+              {/* The whole card links to the subject; the worksheet link sits above it. */}
               <article className="group relative flex h-full overflow-hidden rounded-2xl border-2 border-line bg-white transition-[transform,box-shadow,border-color] duration-200 has-[a:hover]:-translate-y-1 has-[a:hover]:border-lilac has-[a:hover]:shadow-[0_6px_0_0_var(--color-lilac)]">
                 <span aria-hidden className={`w-3 shrink-0 ${style.spine}`} />
                 <div className="flex flex-1 flex-col gap-3 p-5">

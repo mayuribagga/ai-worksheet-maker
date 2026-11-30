@@ -7,7 +7,6 @@ import type { AuthError } from "@supabase/supabase-js";
 import { meetsPasswordRules } from "@/lib/password";
 import { createClient } from "@/lib/supabase/server";
 
-// Turns Supabase errors into messages that make sense to users.
 function friendlyError(error: AuthError) {
   if (error.name === "AuthRetryableFetchError") {
     return "Couldn't reach the sign-in service. Please try again in a moment.";
@@ -22,7 +21,7 @@ function getCredentials(formData: FormData) {
   };
 }
 
-// Only allow going back to a page on this site after signing in.
+// Avoid open redirects: only allow paths on this site.
 function safeNext(value: FormDataEntryValue | null): string | undefined {
   const next = typeof value === "string" ? value : "";
   return next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : undefined;
@@ -47,7 +46,7 @@ export async function signup(formData: FormData) {
 
   const name = String(formData.get("name") ?? "").trim();
 
-  // The form already checks these, but never trust input from the browser.
+  // The form checks these too, but don't trust the browser.
   if (name.length < 1 || name.length > 60) {
     redirect(`/signup?error=${encodeURIComponent("Please enter your name (up to 60 characters).")}`);
   }
@@ -55,7 +54,6 @@ export async function signup(formData: FormData) {
     redirect(`/signup?error=${encodeURIComponent("Password doesn't meet the requirements.")}`);
   }
 
-  // Where to go once the account is confirmed, like the Premium page.
   const next = safeNext(formData.get("next"));
   const supabase = await createClient();
   const origin = (await headers()).get("origin");
@@ -64,7 +62,7 @@ export async function signup(formData: FormData) {
     ...credentials,
     options: {
       emailRedirectTo: `${origin}/auth/callback${next ? `?${new URLSearchParams({ next })}` : ""}`,
-      // Saved with the account and included in the login, so the header can show it.
+      // Stored in user metadata so the header can show it.
       data: { full_name: name },
     },
   });

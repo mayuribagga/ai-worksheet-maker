@@ -114,7 +114,6 @@ export const featuredResources: Resource[] = [
   resourceGroups[1].resources[0],
 ];
 
-// Mayuri's products for a grade and subject, or for one topic.
 // A product with no topic ids fits every topic in its grade and subject.
 export function resourcesFor(grade: number, subject: SubjectId, topicId?: string): Resource[] {
   return resourceGroups

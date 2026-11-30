@@ -10,14 +10,11 @@ import type { PictureName } from "@/lib/pictures";
 import type { Visual, WorksheetMeta } from "@/lib/worksheet";
 import { pictureFile, visualPng } from "./visual-image";
 
-// A slideshow lesson as a PowerPoint file that also opens in Keynote and
-// Google Slides. It follows the slides on the site: the same layouts,
-// colours and drawings, with speaker notes on every slide. Practice and
-// quick-check slides are followed by a copy with the answers shown, so the
-// teacher can reveal them by moving to the next slide.
+// Practice and check slides get a second copy with the answers shown, so the
+// teacher reveals them by moving to the next slide.
 //
-// Text uses Georgia and Trebuchet MS, which every computer has, so the
-// slides look the same wherever they're opened and stay editable.
+// Georgia and Trebuchet MS are on every computer, so the text stays editable
+// and looks the same wherever it's opened.
 
 const W = 13.333;
 const H = 7.5;
@@ -41,7 +38,6 @@ const colour = {
   line: "E9E1FB",
   field: "857CAD",
   white: "FFFFFF",
-  // Light tints of the brand colours, for panels and table cells.
   inkTint: "EEF3FA",
   violetTint: "F3EDFF",
   orchidTint: "FAF0FC",
@@ -53,6 +49,7 @@ const colour = {
 
 const spines: Record<SubjectId, string> = {
   math: colour.violet,
+  english: colour.orchidDeep,
   french: colour.orchid,
   "french-immersion": colour.ink,
   science: colour.royal,
@@ -92,7 +89,6 @@ type Context = {
 
 type Box = { x: number; y: number; w: number; h: number };
 
-// The text area of a slide, inside the spine and above the footer.
 const area: Box = { x: c(6), y: c(4), w: W - c(12), h: H - c(4) - c(7) };
 
 export async function deckPptx(deck: Deck, meta: WorksheetMeta): Promise<Buffer> {
@@ -103,7 +99,7 @@ export async function deckPptx(deck: Deck, meta: WorksheetMeta): Promise<Buffer>
   pptx.company = brand.name;
 
   const description = describeTopic(meta.grade, meta.subject, meta.topicId);
-  const lang = deckLanguage(meta.subject, meta.grade);
+  const lang = deckLanguage(meta.subject, meta.grade, meta.language);
   const context: Context = {
     pptx,
     labels: slideLabels(lang),
@@ -193,7 +189,6 @@ function bullets(
   );
 }
 
-// Puts a drawing or picture in a box, as large as fits without stretching.
 function figure(ctx: Context, s: PptxGenJS.Slide, box: Box, visual?: Visual, picture?: PictureName) {
   if (visual) {
     const image = visualPng(visual);
@@ -211,7 +206,6 @@ function figure(ctx: Context, s: PptxGenJS.Slide, box: Box, visual?: Visual, pic
   }
 }
 
-// Splits a box into a text column and a figure column.
 function split(box: Box, textShare: number): [Box, Box] {
   const gap = c(4);
   const tw = (box.w - gap) * textShare;
@@ -271,7 +265,6 @@ function layoutSlide(ctx: Context, s: PptxGenJS.Slide, slide: Exclude<Slide, { l
         fit: "shrink",
       });
       if (slide.prompts?.length) {
-        // Each sentence starter gets a bubble sized to its words, in rows.
         const gap = c(1.2);
         const fontCqw = Math.min(size.body, 2.3);
         const h = c(fontCqw * 2.4);
@@ -508,8 +501,6 @@ function layoutSlide(ctx: Context, s: PptxGenJS.Slide, slide: Exclude<Slide, { l
   }
 }
 
-// One practice task as numbered text, with its blank shown as a line or,
-// once revealed, the answer.
 function taskRuns(task: { prompt: string; answer: string }, number: number, revealed: boolean): PptxGenJS.TextProps[] {
   const parts = task.prompt.split(/_{3,}/);
   const fill = (): PptxGenJS.TextProps =>

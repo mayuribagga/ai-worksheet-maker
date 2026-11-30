@@ -1,6 +1,5 @@
 import { grades } from "./subjects";
 
-// Links into the library.
 export function libraryHref(grade?: number, subject?: string, topicId?: string): string {
   const parts = ["/library"];
   if (grade) parts.push(`grade-${grade}`);
@@ -16,14 +15,13 @@ export function parseGradeSlug(slug: string): number | undefined {
   return grades.includes(grade) ? grade : undefined;
 }
 
-
-// A link to the worksheet maker with choices filled in.
 export function generateHref(options: {
   grade: number;
   subject: string;
   topicId: string;
   kind?: string;
   focus?: string;
+  language?: string;
 }): string {
   const params = new URLSearchParams({
     grade: String(options.grade),
@@ -32,5 +30,6 @@ export function generateHref(options: {
   });
   if (options.kind) params.set("kind", options.kind);
   if (options.focus) params.set("focus", options.focus);
+  if (options.language === "fr") params.set("lang", "fr");
   return `/generate?${params}`;
 }

@@ -4,21 +4,15 @@ import type { SubjectId } from "@/data/subjects";
 import { bandProfiles, gradeBand } from "./grade-bands";
 import { pictureNames } from "./pictures";
 
-// The shape every generated resource must have. Claude is asked to reply in
-// exactly this shape (through a tool), and the reply is checked before it's used.
-//
-// A resource has optional study notes, then sections. A section can open with
-// something to work from (a reading passage, a data table, a grammar rule box
-// or a word bank), followed by its questions.
+// Claude replies in this shape through a tool, and the reply is validated
+// before use.
 
 export const text = (description: string) => z.string().min(1).describe(description);
 const marks = z.number().int().min(1).max(10).describe("How many marks the question is worth");
 
 export const picture = z.enum(pictureNames).describe("A picture from the picture list");
 
-// Drawings the site makes from data, so they're always accurate and print
-// cleanly: counting pictures, ten-frames, number lines, fraction models, bar
-// graphs, clocks, grid maps, shapes and labelled picture cards.
+// Drawn from data rather than generated as images, so they're accurate and print cleanly.
 export const shapeNames = [
   "circle",
   "triangle",
@@ -209,7 +203,6 @@ export const visual = z.discriminatedUnion("kind", [
 
 const withVisual = { visual: visual.optional().describe("A drawing that goes with the question") };
 
-// Blanks are written as three or more underscores.
 const BLANK = /_{3,}/g;
 
 const multipleChoice = z.object({
@@ -344,7 +337,6 @@ const noteBlock = z.object({
   example: z.string().min(1).optional().describe("A worked example; separate steps with new lines"),
 });
 
-// What Claude fills in.
 export const worksheetSchema = z.object({
   title: text("Short, specific title"),
   instructions: text("One or two sentences to the student about the whole resource"),
@@ -389,8 +381,7 @@ function fromLegacy(old: z.infer<typeof legacySchema>): Worksheet {
   };
 }
 
-// Checks a worksheet (from Claude or the database). Returns the worksheet, or
-// a description of what's wrong, written so Claude can fix it on a retry.
+// Problems are worded so Claude can fix them on a retry.
 export function parseWorksheet(input: unknown): { worksheet: Worksheet } | { problem: string } {
   const legacy = legacySchema.safeParse(input);
   if (legacy.success) {
@@ -528,13 +519,11 @@ export function checkVisual(v: Visual): string | undefined {
   }
 }
 
-// Splits a fill-in-the-blank prompt around its blanks.
 export function splitBlanks(prompt: string): string[] {
   return prompt.split(BLANK);
 }
 
-// The right-hand column of a matching question, in a fixed mixed-up order
-// (alphabetical), so the same worksheet always prints the same way.
+// Alphabetical, so the same worksheet always prints the same way.
 export function matchingOrder(pairs: { term: string; match: string }[]) {
   const right = [...pairs.map((p) => p.match)].sort((a, b) => a.localeCompare(b, "fr"));
   const letterFor = (match: string) => String.fromCharCode(65 + right.indexOf(match));
@@ -556,7 +545,6 @@ export function questionCount(worksheet: Worksheet): number {
   return worksheet.sections.reduce((n, sec) => n + sec.questions.length, 0);
 }
 
-// JSON Schema version of the shape, for Claude's tool definition.
 export function worksheetJsonSchema() {
   const schema = z.toJSONSchema(worksheetSchema);
   delete schema.$schema; // Claude's API doesn't need the schema version
@@ -565,16 +553,17 @@ export function worksheetJsonSchema() {
   return JSON.parse(JSON.stringify(schema).replaceAll('"oneOf":', '"anyOf":'));
 }
 
-// Which curriculum topic a worksheet is for, and what kind of resource it is.
 export type WorksheetMeta = {
   grade: number;
   subject: SubjectId;
   topicId: string;
   kind: ResourceKind;
   focus?: string;
+  // The language it's written in (Science, Social Studies, History and
+  // Geography can be in French). Missing means the subject's usual language.
+  language?: "en" | "fr";
 };
 
-// Checks that the resource has what its kind needs.
 export function checkResourceKind(kind: WorksheetKind, worksheet: Worksheet): string | undefined {
   const name = resourceKinds[kind].name.toLowerCase();
   switch (kind) {
@@ -597,9 +586,7 @@ export function checkResourceKind(kind: WorksheetKind, worksheet: Worksheet): st
   }
 }
 
-// Checks that a resource fits the student's age: not too long or too short,
-// with reading passages and written answers sized for the grade. There's some
-// leeway, since a good worksheet doesn't need to hit the numbers exactly.
+// Some leeway: a good worksheet doesn't need to hit the numbers exactly.
 export function checkGradeFit(worksheet: Worksheet, grade: number, kind: WorksheetKind): string | undefined {
   const band = gradeBand(grade);
   const profile = bandProfiles[band];

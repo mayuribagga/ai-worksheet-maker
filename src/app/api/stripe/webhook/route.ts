@@ -3,13 +3,10 @@ import { stripe } from "@/lib/billing/stripe";
 import { actionFor } from "@/lib/billing/events";
 import { stopSubscriptionForPayment, syncSubscription } from "@/lib/billing/sync";
 
-// Stripe calls this whenever a subscription changes: a new subscription,
-// a renewal, a cancellation, a failed or retried payment. Each event updates
-// the user's row in the subscriptions table, which is what decides whether
-// they have Premium. When a payment is flagged as fraud or disputed, the
-// subscription it paid for is cancelled so the card isn't charged again.
+// Keeps the subscriptions table in sync with Stripe, and cancels a subscription
+// when its payment gets an early fraud warning or a dispute.
 //
-// In the Stripe dashboard (Developers → Webhooks), send these events here:
+// Events to enable in the dashboard (Developers → Webhooks):
 // checkout.session.completed, customer.subscription.created,
 // customer.subscription.updated, customer.subscription.deleted,
 // customer.subscription.paused, customer.subscription.resumed,
@@ -22,7 +19,6 @@ export async function POST(request: Request) {
     return new Response("Webhook not set up.", { status: 500 });
   }
 
-  // Check the signature, so only Stripe can change subscriptions.
   const signature = request.headers.get("stripe-signature");
   const body = await request.text();
   let event: Stripe.Event;
@@ -38,7 +34,7 @@ export async function POST(request: Request) {
     if (action?.kind === "sync") await syncSubscription(action.subscriptionId, action.userId);
     if (action?.kind === "fraud") await stopSubscriptionForPayment(action.paymentIntentId, action.reason);
   } catch (error) {
-    // A 500 tells Stripe to try again later, so no change is lost.
+    // Return 500 so Stripe retries.
     console.error(`Handling ${event.type} (${event.id}) failed:`, error);
     return new Response("Couldn't record the change.", { status: 500 });
   }

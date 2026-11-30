@@ -1,4 +1,3 @@
-// The four-petal sparkle from the logo, used as decoration.
 export function Sparkle({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className={className} fill="currentColor">

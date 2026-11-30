@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { communityPoints, LibraryWindow } from "@/components/CommunityShowcase";
 import { CheckIcon } from "@/components/Icons";
 import { Sparkle } from "@/components/Sparkle";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -11,14 +12,13 @@ import { startCheckout } from "./actions";
 
 export const metadata: Metadata = {
   title: "Premium",
-  description: `Unlimited worksheets, tests and slideshow lessons for ${PREMIUM_PRICE} a month.`,
+  description: `Unlimited worksheets, tests and slideshow lessons, plus the community library, for ${PREMIUM_PRICE} a month.`,
 };
 
-// What each plan includes. Premium removes the daily limit; everything
-// else is the same, and the table says so plainly.
 const comparison: { feature: string; free: string | boolean; premium: string | boolean }[] = [
   { feature: "Worksheets, practice, quizzes, tests, notes and readings", free: `${DAILY_LIMIT} a day in total`, premium: "Unlimited" },
   { feature: "Slideshow lessons with PowerPoint download", free: "Counted in the daily limit", premium: "Unlimited" },
+  { feature: "Community library of worksheets shared by other teachers", free: false, premium: true },
   { feature: "Every Grade 1 to 8 curriculum topic", free: true, premium: true },
   { feature: "Edit before you download", free: true, premium: true },
   { feature: "PDF and print versions with answer keys", free: true, premium: true },
@@ -59,6 +59,10 @@ const questions = [
     a: "Payments are handled by Stripe, a payment provider trusted by millions of businesses. Your card details go straight to Stripe and are never stored on this site.",
   },
   {
+    q: "Who can see the worksheets I make?",
+    a: "New worksheets are shared with the Premium community unless you switch sharing off when you make them, and you can turn sharing on or off for each one in My worksheets. Shared worksheets are seen only by Premium members, and your name and email are never shown.",
+  },
+  {
     q: "What if I go back to the free plan?",
     a: `Everything you've made stays in My worksheets, and you can keep making up to ${DAILY_LIMIT} resources a day.`,
   },
@@ -95,7 +99,7 @@ export default function PremiumPage({ searchParams }: PageProps<"/premium">) {
           Free and Premium, side by side
         </h2>
         <p className="mt-2 text-muted">Both plans include every feature. Premium takes away the daily limit.</p>
-        {/* Scrolls sideways on narrow phones; focusable so keyboards can scroll it too. */}
+        {/* tabIndex so keyboard users can scroll the table. */}
         <div role="region" aria-label="Plan comparison table" tabIndex={0} className="mt-8 overflow-x-auto rounded-3xl border-2 border-line bg-white">
           <table className="w-full min-w-[34rem] border-collapse text-left">
             <caption className="sr-only">What the free and Premium plans include</caption>
@@ -128,6 +132,41 @@ export default function PremiumPage({ searchParams }: PageProps<"/premium">) {
               ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="community-heading" className="relative overflow-hidden bg-royal">
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.14] [background-image:radial-gradient(white_1.5px,transparent_1.8px)] [background-size:22px_22px]"
+        />
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-5 py-16 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+          <div className="flex min-w-0 flex-col gap-5 text-white">
+            <p className="inline-flex items-center gap-2 self-start rounded-full bg-white px-3 py-1 text-sm text-royal">
+              <Sparkle className="h-3.5 w-3.5 text-royal" />
+              Included with Premium
+            </p>
+            <h2 id="community-heading" className="font-display text-[clamp(1.9rem,1.4rem+1.8vw,2.6rem)] leading-tight font-bold text-balance">
+              The community library
+            </h2>
+            <p className="max-w-xl text-lg leading-relaxed">
+              Premium teachers can share what they make, and browse what others have shared: worksheets, tests and
+              slideshow lessons for every grade and subject, in English and French. Use them for ideas, or teach with
+              them as they are.
+            </p>
+            <ul className="flex flex-col gap-2.5">
+              {communityPoints.map((point) => (
+                <li key={point} className="flex items-start gap-3 leading-snug">
+                  <Sparkle className="mt-0.5 h-4 w-4 shrink-0 text-blush" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+            <Link href="/community" className="self-start underline decoration-blush decoration-2 underline-offset-4 hover:text-blush">
+              Peek inside the library
+            </Link>
+          </div>
+          <LibraryWindow className="mx-auto w-full max-w-xl min-w-0" />
         </div>
       </section>
 
@@ -194,11 +233,10 @@ function Cell({ value }: { value: string | boolean }) {
       </span>
     );
   }
+  if (value === false) return <span className="text-muted">Not included</span>;
   return <>{value}</>;
 }
 
-// The daily limit, drawn: ten dots a day on the free plan, and a row that
-// keeps going on Premium. It echoes the dots on the generator.
 function LimitPicture() {
   return (
     <div aria-hidden className="flex flex-col gap-4">
@@ -249,8 +287,6 @@ async function CheckoutMessage({ searchParams }: { searchParams: PageProps<"/pre
   );
 }
 
-// The main button, which depends on who's looking: sign up first, subscribe,
-// or manage an existing subscription.
 async function PlanAction({ onDark = false }: { onDark?: boolean }) {
   const plan = await currentPlan();
   const note = onDark ? "text-white" : "text-muted";

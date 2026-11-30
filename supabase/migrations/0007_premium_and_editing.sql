@@ -15,9 +15,7 @@ create table public.subscriptions (
   -- incomplete, incomplete_expired or paused. "none" before checkout ends.
   status text not null default 'none',
   price_id text,
-  -- When the current paid month ends (the next renewal date).
   current_period_end timestamptz,
-  -- When a cancelled subscription will end, if the user has cancelled.
   cancel_at timestamptz,
   updated_at timestamptz not null default now()
 );

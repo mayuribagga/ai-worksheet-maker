@@ -37,7 +37,6 @@ const maxTopics = Math.max(...summaries.map((s) => s.topicCount));
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col">
-      {/* Hero: what the site does, next to a real sample of what you get. */}
       <section className="dotted relative overflow-hidden border-b-2 border-line">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-14 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:py-20">
           <div className="flex flex-col gap-6">
@@ -56,13 +55,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* How it works: a real sequence, so the steps are numbered. */}
       <section aria-labelledby="how-heading" className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-6">
         <h2 id="how-heading" className="section-title">
           How it works
         </h2>
         <ol className="relative mt-8 grid gap-8 md:grid-cols-3 md:gap-6">
-          {/* The dashed line joining the steps on wide screens. */}
           <div aria-hidden className="absolute top-7 right-[16%] left-[16%] hidden border-t-2 border-dashed border-lilac md:block" />
           {steps.map((step, i) => (
             <li key={step.title} className="relative flex gap-4 md:flex-col md:items-center md:text-center">
@@ -81,7 +78,7 @@ export default function Home() {
         </ol>
       </section>
 
-      {/* Subjects as books on a shelf, like the logo. Book height shows how many topics each has. */}
+      {/* Book height reflects how many topics a subject has. */}
       <section aria-labelledby="subjects-heading" className="mx-auto w-full max-w-6xl px-5 pb-16 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
@@ -128,7 +125,6 @@ export default function Home() {
           </ul>
         </div>
 
-        {/* On phones the books lie flat in a stack; length shows how many topics. */}
         <ul className="mt-6 flex flex-col gap-2 sm:hidden">
           {summaries.map((summary) => {
             const style = subjectStyles[summary.subject];
@@ -154,10 +150,8 @@ export default function Home() {
         </ul>
       </section>
 
-      {/* Premium: unlimited generations for $10 a month. */}
       <PremiumPromo />
 
-      {/* Mayuri's own resources, on exercise-book paper. */}
       <section aria-labelledby="resources-heading" className="ruled border-y-2 border-line">
         <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-6 sm:pl-20">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -179,7 +173,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Closing call to action. */}
       <section className="relative overflow-hidden bg-ink">
         <Sparkle className="absolute top-8 left-[8%] h-8 w-8 text-blush/80" />
         <Sparkle className="absolute right-[10%] bottom-10 h-10 w-10 text-lilac/70" />

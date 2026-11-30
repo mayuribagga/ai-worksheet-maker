@@ -5,10 +5,8 @@ import { drawVisual, viewBoxOf, type Prim } from "@/components/worksheet/visual-
 import { picturePath, type PictureName } from "@/lib/pictures";
 import type { Visual } from "@/lib/worksheet";
 
-// Turns a drawing into a PNG for PowerPoint. PowerPoint, Keynote and Google
-// Slides all show PNGs the same way, so drawings look exactly like they do
-// on the site. The brand fonts are loaded from TrueType copies, because the
-// renderer can't read the web fonts.
+// PNG so drawings look identical in PowerPoint, Keynote and Google Slides.
+// resvg can't read the web fonts, hence the TrueType copies.
 
 const fontDir = path.join(process.cwd(), "src/assets/fonts");
 const fontFiles = [
@@ -54,8 +52,7 @@ function primSvg(p: Prim): string {
   }
 }
 
-// The drawing as SVG markup, with its size. Picture groups and picture cards
-// are laid out here, since the site draws those with HTML.
+// Picture groups and cards are laid out here; the site draws those with HTML.
 export function visualSvg(visual: Visual): { svg: string; width: number; height: number } {
   let width: number;
   let height: number;
@@ -119,7 +116,7 @@ export function visualSvg(visual: Visual): { svg: string; width: number; height:
   };
 }
 
-// The drawing as a sharp PNG (3 times its size), as a data URI.
+// Rendered at 3x so it stays sharp.
 export function visualPng(visual: Visual): { data: string; width: number; height: number } {
   const { svg, width, height } = visualSvg(visual);
   const png = new Resvg(svg, {

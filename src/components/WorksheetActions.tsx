@@ -2,11 +2,8 @@
 
 import { DownloadIcon, PrinterIcon } from "./Icons";
 
-// The ways to take a resource away. For a worksheet, Download saves a PDF
-// made on the server; for a slideshow lesson, a PowerPoint file. Print opens
-// the browser's print dialog for the printable version on this page (hidden
-// on screen, shown only when printing): the worksheet, or a handout of the
-// slides with speaker notes.
+// Download is made on the server (PDF, or PPTX for lessons). Print uses the
+// hidden printable copy on the page.
 export function WorksheetActions({ worksheetId, slides = false }: { worksheetId?: string; slides?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-2">

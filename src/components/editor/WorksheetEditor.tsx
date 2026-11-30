@@ -6,9 +6,6 @@ import { splitBlanks, type NoteBlock, type Question, type Section, type Stimulus
 import { blankNote, blankQuestion, blankSection, questionTypes } from "@/lib/worksheet-edit";
 import { IconButton, ItemControls, ListField, NumberField, TextField, TextFieldBare, move, replaceAt } from "./fields";
 
-// Edits every part of a worksheet: the title and instructions, study notes,
-// sections, readings and tables, and each question with its answer. Parts
-// can be deleted, reordered and added. The parent keeps the draft and saves it.
 export function WorksheetEditor({
   value,
   onChange,
@@ -393,8 +390,7 @@ function TableEditor({
   );
 }
 
-// Drawings are made from numbers by the generator, so here they can only be
-// kept or removed.
+// Drawings are generated from data, so they can only be kept or removed here.
 function VisualNote({ visual, onRemove }: { visual: Visual; onRemove?: () => void }) {
   return (
     <div lang="en" className="flex items-center justify-between gap-2 rounded-xl bg-lilac/20 px-3 py-2 text-sm">

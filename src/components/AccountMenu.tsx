@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import { signOut } from "@/app/login/actions";
 import { PREMIUM_PRICE } from "@/lib/billing/plan";
+import { MiniShelf } from "./CommunityShowcase";
 import { CheckIcon } from "./Icons";
 import { Sparkle } from "./Sparkle";
 import { useDismiss } from "./useDismiss";
 
-// The signed-in user's plan, worked out on the server (see AuthStatus).
 export type MenuPlan = {
   premium: boolean;
   state: "free" | "active" | "cancelling" | "payment-failed" | "ended";
@@ -16,8 +16,6 @@ export type MenuPlan = {
   date: string | null;
 };
 
-// The round account button in the header, with the signed-in user's plan
-// and links. It only appears for signed-in users.
 export function AccountMenu({ email, name, plan }: { email: string; name: string; plan: MenuPlan }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -33,13 +31,11 @@ export function AccountMenu({ email, name, plan }: { email: string; name: string
         onClick={() => setOpen(!open)}
         className="group flex items-center gap-2 rounded-full p-0.5 pr-1 text-ink transition-colors hover:bg-paper sm:pr-3"
       >
-        {/* The button's name is "Account menu" plus the email, matching what's
-            visible (WCAG 2.5.3); the initial is decoration. */}
+        {/* Accessible name includes the visible email (WCAG 2.5.3). */}
         <span className="sr-only">Account menu, </span>
         <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-lilac bg-lilac/60 font-display text-base font-bold uppercase transition-colors group-hover:border-violet group-aria-expanded:border-violet">
           {name[0]}
         </span>
-        {/* The email shows beside the circle, except on very narrow phones. */}
         <span className="sr-only max-w-56 truncate text-sm sm:not-sr-only">{email}</span>
         <span aria-hidden className="hidden text-xs text-muted sm:inline">
           ▾
@@ -49,7 +45,7 @@ export function AccountMenu({ email, name, plan }: { email: string; name: string
       {open && (
         <div
           id="account-menu"
-          className="card absolute top-full right-0 z-20 mt-2 flex w-72 max-w-[calc(100vw-2rem)] origin-top-right animate-pop flex-col p-2 shadow-[0_12px_30px_-12px_rgb(0_74_173/0.3)]"
+          className="card absolute top-full right-0 z-20 mt-2 flex w-72 max-w-[calc(100vw-2rem)] origin-top-right max-sm:fixed max-sm:inset-x-4 max-sm:top-auto max-sm:w-auto max-sm:max-w-none max-sm:origin-top animate-pop flex-col p-2 shadow-[0_12px_30px_-12px_rgb(0_74_173/0.3)]"
         >
           <div className="border-b-2 border-line px-3 pt-1 pb-3">
             <p className="truncate text-ink" title={name}>
@@ -89,8 +85,6 @@ export function AccountMenu({ email, name, plan }: { email: string; name: string
   );
 }
 
-// The plan box at the top of the menu: an invitation to upgrade for free
-// accounts, or the subscription's status and a way to manage it for Premium.
 function PlanSection({ plan, onNavigate }: { plan: MenuPlan; onNavigate: () => void }) {
   if (!plan.premium) {
     return (
@@ -101,6 +95,17 @@ function PlanSection({ plan, onNavigate }: { plan: MenuPlan; onNavigate: () => v
           {plan.state === "ended" ? "Your Premium has ended. " : ""}
           Unlimited worksheets and lessons for {PREMIUM_PRICE}/month.
         </p>
+        <Link
+          href="/community"
+          onClick={onNavigate}
+          className="mt-3 flex items-center gap-3 rounded-xl bg-white/12 p-2.5 transition-colors hover:bg-white/20"
+        >
+          <MiniShelf />
+          <span className="text-sm leading-snug">
+            <span className="block font-display font-bold">Plus the community library</span>
+            Browse and download worksheets other teachers share.
+          </span>
+        </Link>
         <Link
           href="/premium"
           onClick={onNavigate}
@@ -131,6 +136,17 @@ function PlanSection({ plan, onNavigate }: { plan: MenuPlan; onNavigate: () => v
       </p>
       <p className={`mt-1 text-sm ${plan.state === "payment-failed" ? "font-medium text-red-700" : "text-muted"}`}>{status}</p>
       <p className="text-sm text-muted">Unlimited worksheets and lessons</p>
+      <Link
+        href="/community"
+        onClick={onNavigate}
+        className="mt-3 flex items-center gap-3 rounded-xl bg-white p-2.5 ring-1 ring-royal/15 transition-colors hover:ring-royal/40"
+      >
+        <MiniShelf />
+        <span className="text-sm leading-snug text-muted">
+          <span className="block font-display font-bold text-royal">Community library</span>
+          See what other teachers have shared
+        </span>
+      </Link>
       <Link
         href="/account"
         onClick={onNavigate}

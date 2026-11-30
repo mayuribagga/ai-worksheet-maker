@@ -6,11 +6,9 @@ import { splitBlanks } from "@/lib/worksheet";
 import { VisualFigure } from "../worksheet/VisualFigure";
 import { slideLabels, type SlideLabels } from "./labels";
 
-// One slide, drawn on a 16:9 canvas. Every size is a share of the slide's
-// width (cqw), so the same slide works as a thumbnail, on the page and full
-// screen on a classroom projector.
+// Sizes are in cqw (share of the slide's width), so a slide scales from
+// thumbnail to full screen on a projector.
 
-// Text sizes for each age group: young students get bigger, fewer words.
 const sizes: Record<GradeBand, { body: string; heading: string; title: string }> = {
   early: { body: "text-[3.1cqw]", heading: "text-[4.6cqw]", title: "text-[6.4cqw]" },
   primary: { body: "text-[2.8cqw]", heading: "text-[4.2cqw]", title: "text-[6cqw]" },
@@ -18,8 +16,7 @@ const sizes: Record<GradeBand, { body: string; heading: string; title: string }>
   intermediate: { body: "text-[2.2cqw]", heading: "text-[3.5cqw]", title: "text-[5.2cqw]" },
 };
 
-// Colours for table columns, from the brand palette. Each pairs a header
-// colour (dark enough for white text, WCAG AA) with a light tint for its cells.
+// Header colours are dark enough for white text (WCAG AA).
 const columnColours = [
   { head: "bg-ink text-white", cell: "bg-ink/6" },
   { head: "bg-royal text-white", cell: "bg-violet/8" },
@@ -35,11 +32,9 @@ export type SlideContext = {
   lang: "en" | "fr";
   // e.g. "Grade 5 Core French", shown in the slide's footer.
   footer: string;
-  // The subject's colour, for the slide's spine.
   spine: string;
 };
 
-// What every slide in one lesson shares.
 export type DeckContext = Omit<SlideContext, "index" | "total">;
 
 export function SlideView({ slide, context, revealed = false }: { slide: Slide; context: SlideContext; revealed?: boolean }) {
@@ -90,7 +85,6 @@ function Canvas({ className, children }: { className: string; children: ReactNod
   );
 }
 
-// A soft dot pattern for the title slide.
 function Dots() {
   return (
     <div
@@ -135,7 +129,6 @@ function Tick({ className = "" }: { className?: string }) {
   );
 }
 
-// The drawing or picture beside a slide's text.
 function Figure({ slide }: { slide: Extract<Slide, { visual?: unknown }> & { picture?: PictureName } }) {
   if (slide.visual) {
     return (
@@ -402,7 +395,6 @@ function Body({
   }
 }
 
-// A practice task with its blanks drawn as boxes. Revealing fills them in.
 function Task({ prompt, answer, revealed, blankLabel }: { prompt: string; answer: string; revealed: boolean; blankLabel: string }) {
   const parts = splitBlanks(prompt);
   if (parts.length === 1) {

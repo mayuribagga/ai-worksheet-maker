@@ -5,8 +5,6 @@ import { hasAnswers, slideHeading, type Deck } from "@/lib/deck";
 import { SlideView, type DeckContext } from "./SlideView";
 import { slideLabels } from "./labels";
 
-// Presents a slideshow lesson: one slide at a time, with buttons and arrow
-// keys to move, answers to reveal, speaker notes, thumbnails and full screen.
 export function SlideDeck({ deck, context }: { deck: Deck; context: DeckContext }) {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState<Set<number>>(() => new Set());
@@ -30,10 +28,15 @@ export function SlideDeck({ deck, context }: { deck: Deck; context: DeckContext 
     });
   }
 
-  // Keep the current slide's thumbnail in view.
+  // Scroll the strip itself; scrollIntoView would also scroll the page.
   useEffect(() => {
-    const thumb = thumbsRef.current?.children[index] as HTMLElement | undefined;
-    thumb?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const strip = thumbsRef.current;
+    const thumb = strip?.children[index] as HTMLElement | undefined;
+    if (!strip || !thumb) return;
+    const left = thumb.offsetLeft - strip.offsetLeft;
+    if (left < strip.scrollLeft || left + thumb.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+      strip.scrollTo({ left: Math.max(0, left - 8), behavior: "smooth" });
+    }
   }, [index]);
 
   useEffect(() => {
@@ -51,8 +54,6 @@ export function SlideDeck({ deck, context }: { deck: Deck; context: DeckContext 
     }
   }
 
-  // Arrow keys, Page Up/Down, space, Home and End move through the slides
-  // while the slide has focus (including in full screen).
   function onKeyDown(e: KeyboardEvent) {
     const keys: Record<string, () => void> = {
       ArrowRight: () => go(index + 1),
@@ -102,7 +103,6 @@ export function SlideDeck({ deck, context }: { deck: Deck; context: DeckContext 
         )}
       </div>
 
-      {/* Announces the new slide to screen readers. */}
       <p aria-live="polite" className="sr-only">
         {`Slide ${index + 1} of ${total}: ${slideHeading(slide)}`}
       </p>
@@ -141,7 +141,7 @@ export function SlideDeck({ deck, context }: { deck: Deck; context: DeckContext 
       </div>
 
       <nav aria-label="All slides">
-        <ol ref={thumbsRef} className="flex snap-x gap-3 overflow-x-auto px-1 pt-1 pb-3">
+        <ol ref={thumbsRef} className="relative flex snap-x gap-3 overflow-x-auto px-1 pt-1 pb-3">
           {deck.slides.map((s, i) => (
             <li key={i} className="w-36 shrink-0 snap-start sm:w-40">
               <button

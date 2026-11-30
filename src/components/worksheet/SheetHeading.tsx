@@ -2,8 +2,6 @@ import type { TopicDescription } from "@/data/curriculum";
 import { totalMarks, type Worksheet } from "@/lib/worksheet";
 import type { SheetLabels } from "./labels";
 
-// The top of a worksheet: title and instructions, the name and date lines,
-// and a small box with the curriculum connection and total marks.
 export function SheetHeading({
   worksheet,
   description,
@@ -15,7 +13,6 @@ export function SheetHeading({
   description: TopicDescription;
   labels: SheetLabels;
   kindName: string;
-  // h1 when the worksheet is the page's main content.
   titleAs?: "h1" | "h2";
 }) {
   return (

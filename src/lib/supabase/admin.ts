@@ -1,9 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
-// Supabase client with the secret key, which bypasses row-level security.
-// Only for trusted server code that isn't acting for a signed-in user:
-// the Stripe webhook, which records subscription changes. Never import it
-// in code that runs in the browser.
+// Bypasses RLS. Only for trusted server code not acting as a user (the Stripe
+// webhook). Never import this in client code.
 export function createAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const secretKey = process.env.SUPABASE_SECRET_KEY;

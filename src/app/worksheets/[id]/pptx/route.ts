@@ -1,8 +1,7 @@
 import { deckPptx, pptxFileName } from "@/lib/pptx/deck-pptx";
 import { loadWorksheet } from "../../load";
 
-// Downloads a saved slideshow lesson as a PowerPoint file.
-// Row-level security means people can only download their own lessons.
+// RLS decides who can read the row: the owner, or Premium members if it's shared.
 export async function GET(request: Request, { params }: RouteContext<"/worksheets/[id]/pptx">) {
   const { id } = await params;
   const result = await loadWorksheet(id);
@@ -13,7 +12,6 @@ export async function GET(request: Request, { params }: RouteContext<"/worksheet
     return new Response("This lesson's saved data is damaged.", { status: 422 });
   }
   if (!result.deck) {
-    // Worksheets download as PDFs.
     return Response.redirect(new URL(`/worksheets/${id}/pdf`, request.url), 303);
   }
 

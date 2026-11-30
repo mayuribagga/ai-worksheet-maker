@@ -14,9 +14,6 @@ import { CheckIcon } from "../Icons";
 import { labelsFor, type SheetLabels } from "./labels";
 import { VisualFigure } from "./VisualFigure";
 
-// How a worksheet looks for each age group: Grades 1 and 2 get bigger type,
-// handwriting lines and boxes to write in; Grades 7 and 8 a denser, more
-// academic page.
 type Look = {
   text: string;
   gap: string;
@@ -34,19 +31,14 @@ const looks: Record<GradeBand, Look> = {
   intermediate: { text: "text-[0.95rem]", gap: "gap-4", line: "h-7", handwriting: false, boxes: false, big: false, workSpace: "h-32" },
 };
 
-// The contents of a worksheet: study notes, then each section with its
-// passage, table or rule box and its questions. Used on screen and on the
-// printed page. With showAnswers, answers are filled in where students write.
-
 type Props = {
   worksheet: Worksheet;
   lang: "en" | "fr";
   showAnswers?: boolean;
-  // The answer key leaves out reading passages, which are on the worksheet.
+  // The answer key leaves out passages (they're on the worksheet).
   hidePassages?: boolean;
   // Section titles are h3 under an h2 worksheet title, or h2 under an h1.
   headingLevel?: 2 | 3;
-  // The age group the worksheet is for, which sets its look.
   band?: GradeBand;
 };
 
@@ -61,7 +53,7 @@ export function WorksheetBody({
   const look = looks[band];
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const labels = labelsFor(lang);
-  // Questions are numbered across sections: where each section starts.
+  // Questions are numbered across sections.
   const starts = worksheet.sections.map((_, s) =>
     worksheet.sections.slice(0, s).reduce((n, sec) => n + sec.questions.length, 1),
   );
@@ -112,7 +104,6 @@ export function WorksheetBody({
         return (
           <section key={s} className="flex flex-col gap-4">
             {section.layout === "cards" ? (
-              // Short tasks in boxes, two to a row, like a morning-work page.
               <>
                 <div className="flex break-inside-avoid flex-col gap-4">
                   {header}
@@ -170,7 +161,6 @@ function QuestionRow({
       } ${look.big ? "grid-cols-[2.25rem_minmax(0,1fr)_auto]" : ""}`}
     >
       {look.big ? (
-        // Young students get their question numbers in a circle.
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-lilac/50 font-display text-base font-bold text-ink">
           {number}
         </span>
@@ -235,7 +225,7 @@ function StimulusBlock({ stimulus, inAnswerKey = false }: { stimulus: Stimulus; 
       return (
         <figure className="break-inside-avoid">
           <figcaption className="mb-1.5 text-sm font-display font-bold text-ink">{stimulus.title}</figcaption>
-          {/* Wide tables scroll sideways on small screens; focusable so keyboards can scroll too. */}
+          {/* Focusable so keyboard users can scroll it. */}
           <div
             className="overflow-x-auto"
             tabIndex={0}
@@ -306,7 +296,6 @@ function QuestionBlock({
   showAnswers: boolean;
   look: Look;
 }) {
-  // A drawing that goes with the question, shown under its prompt.
   const visual = question.visual && <VisualFigure visual={question.visual} big={look.big} />;
   switch (question.type) {
     case "multiple-choice":
@@ -475,7 +464,6 @@ function Bubble({ filled }: { filled: boolean }) {
   );
 }
 
-// Lines to write on. Young students get handwriting lines with a dashed middle line.
 function Lines({ count, height, handwriting }: { count: number; height: string; handwriting: boolean }) {
   return (
     <div aria-hidden className="flex flex-col gap-1">
@@ -490,7 +478,7 @@ function Answer({ children }: { children: React.ReactNode }) {
   return <div className="animate-pop rounded-xl bg-paper px-3 py-2 text-sm text-text ring-1 ring-line">{children}</div>;
 }
 
-// Shows blanks (___) in a question as a line to write on, or a box for young students.
+// Renders ___ as a line, or as a box for young students.
 function WithBlanks({ text, boxes = false }: { text: string; boxes?: boolean }) {
   const parts = splitBlanks(text);
   return parts.map((part, i) => (

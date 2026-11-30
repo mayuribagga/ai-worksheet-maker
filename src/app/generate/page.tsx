@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { totalTopicCount } from "@/data/curriculum";
 import { currentPlan, generationsLeft } from "@/lib/billing/plan-server";
-import { choicesFrom } from "./choices";
+import { choicesFrom, hasChoices } from "./choices";
 import { GenerateForm } from "./GenerateForm";
 
 const topicCount = totalTopicCount();
@@ -23,7 +23,7 @@ export default function GeneratePage({ searchParams }: PageProps<"/generate">) {
           . Everything you make is saved automatically.
         </p>
       </div>
-      {/* Links from the library pre-fill the form, which needs the request's URL. */}
+      {/* Library links pre-fill the form, which needs the request URL. */}
       <Suspense fallback={<GenerateForm />}>
         <PrefilledForm searchParams={searchParams} />
       </Suspense>
@@ -32,7 +32,12 @@ export default function GeneratePage({ searchParams }: PageProps<"/generate">) {
 }
 
 async function PrefilledForm({ searchParams }: { searchParams: PageProps<"/generate">["searchParams"] }) {
-  // The user's plan and what's left today, so the form can show them up front.
   const [params, plan, remaining] = await Promise.all([searchParams, currentPlan(), generationsLeft()]);
-  return <GenerateForm initial={choicesFrom(params)} usage={{ remaining, premium: plan?.premium ?? false }} />;
+  return (
+    <GenerateForm
+      initial={choicesFrom(params)}
+      fromAddress={hasChoices(params)}
+      usage={{ remaining, premium: plan?.premium ?? false }}
+    />
+  );
 }

@@ -1,8 +1,5 @@
-// The topic lists used before the resource library was added.
-// Saved worksheets store a topic id, so these are kept to show the right
-// topic name for worksheets made from the old lists. New worksheets use the
-// library in src/data/library. Science still comes from here, since it isn't
-// part of the library yet.
+// Topic lists from before the library. Saved worksheets store topic ids, so
+// these are kept to resolve their names. Science still comes from here.
 import type { SubjectId } from "./subjects";
 
 export type LegacyTopic = {
@@ -17,7 +14,6 @@ type GradeSubject = {
   topics: LegacyTopic[];
 };
 
-// Turns a strand and a list of topic names into Topic objects with ids.
 function strand(name: string, topicNames: string[]): LegacyTopic[] {
   return topicNames.map((topicName) => ({
     id: topicName
@@ -290,5 +286,4 @@ export function findLegacyTopic(grade: number, subject: string, topicId: string)
     ?.topics.find((topic) => topic.id === topicId);
 }
 
-// Science, Grades 1–8: one topic per strand.
 export const scienceTopics = science;

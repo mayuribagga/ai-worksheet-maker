@@ -35,7 +35,6 @@ export default function LibraryPage() {
             </p>
           </div>
 
-          {/* The grades, like the tabbed dividers in a binder. */}
           <nav aria-label="Grades">
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {grades.map((grade) => {
@@ -47,7 +46,6 @@ export default function LibraryPage() {
                       href={libraryHref(grade)}
                       className="group relative flex h-full flex-col gap-3 rounded-2xl rounded-tl-none border-2 border-line bg-white px-5 pt-4 pb-5 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-lilac hover:shadow-[0_6px_0_0_var(--color-lilac)] active:translate-y-0 active:shadow-none"
                     >
-                      {/* The divider's tab. */}
                       <span
                         aria-hidden
                         className="absolute -top-[2px] left-[-2px] h-3 w-16 -translate-y-full rounded-t-lg border-2 border-b-0 border-line bg-white transition-colors group-hover:border-lilac group-hover:bg-lilac/40"

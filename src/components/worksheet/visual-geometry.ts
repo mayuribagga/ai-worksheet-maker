@@ -1,9 +1,7 @@
 import type { PictureName } from "@/lib/pictures";
 import type { Visual } from "@/lib/worksheet";
 
-// Turns a visual (ten-frame, number line, clock…) into simple shapes:
-// rectangles, circles, lines, paths, text and pictures. The web page and the
-// PDF each draw these shapes their own way, so both always match.
+// Visuals become simple shapes so the web page and the PDF draw the same thing.
 
 export type Prim =
   // `opacity` applies to the fill only. Colours are always hex, because the
@@ -23,13 +21,11 @@ export function viewBoxOf(d: Drawing): string {
   return `${d.left ?? 0} 0 ${d.width} ${d.height}`;
 }
 
-// Roughly how far text reaches to the left of its anchor point.
 function textLeft(p: Extract<Prim, { t: "text" }>): number {
   const w = p.text.length * p.size * 0.58;
   return p.anchor === "end" ? p.x - w : p.anchor === "middle" ? p.x - w / 2 : p.x;
 }
 
-// Widens the drawing to the left when a label would be clipped.
 function fitLeft(d: Drawing): Drawing {
   const texts = d.prims.filter((p): p is Extract<Prim, { t: "text" }> => p.t === "text");
   const min = Math.min(0, ...texts.map(textLeft));
@@ -38,7 +34,6 @@ function fitLeft(d: Drawing): Drawing {
   return { ...d, left, width: d.width - left };
 }
 
-// Print-friendly colours from the brand palette.
 const ink = "#004aad";
 const text = "#241a4f";
 const muted = "#625a8a";
@@ -52,7 +47,6 @@ export function drawVisual(v: Exclude<Visual, { kind: "pictures" } | { kind: "pi
 }
 
 function drawRaw(v: Exclude<Visual, { kind: "pictures" } | { kind: "picture-cards" }>): Drawing {
-  // Every kind of drawing is handled below; TypeScript checks none is missed.
   switch (v.kind) {
     case "ten-frame":
       return tenFrame(v.filled);
@@ -375,7 +369,7 @@ function shapePath(name: string, cx: number, cy: number): string {
   return `M${pts.join(" L")} Z`;
 }
 
-// Chooses a tidy scale for a graph's axis: 1, 2, 5, 10, 20, 50…
+// 1, 2, 5, 10, 20, 50…
 function niceStep(max: number): number {
   const rough = max / 5;
   const power = 10 ** Math.floor(Math.log10(rough || 1));
@@ -401,7 +395,6 @@ function shorten(label: string, max: number): string {
   return label.length > max ? `${label.slice(0, max - 1)}…` : label;
 }
 
-// Splits text into lines of about `max` characters, for labels in boxes.
 function wrap(text: string, max: number): string[] {
   const lines: string[] = [];
   let current = "";
@@ -835,7 +828,6 @@ function flow(style: "chain" | "cycle", steps: string[]): Drawing {
     prims.push({ t: "path", d: `M${x2} ${y2} L${p(1, 1)} L${p(1, -1)} Z`, fill: counter });
   };
   if (style === "chain") {
-    // Wraps onto a second row after three boxes.
     const perRow = 3;
     steps.forEach((label, i) => {
       const row = Math.floor(i / perRow);

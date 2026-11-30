@@ -1,7 +1,6 @@
 import type { Worksheet, WorksheetMeta } from "@/lib/worksheet";
 
-// Example worksheets shown on the home page, so visitors can see what they'll
-// get before creating an account. Every answer and figure has been checked.
+// Every answer and figure in these has been checked by hand.
 export type Sample = { id: string; meta: WorksheetMeta; worksheet: Worksheet };
 
 export const samples: Sample[] = [

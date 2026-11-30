@@ -8,18 +8,16 @@ import { SlideDeck } from "./SlideDeck";
 import type { DeckContext } from "./SlideView";
 import { deckLanguage } from "./labels";
 
-// The settings every slide in a lesson shares.
-export function deckContext(meta: Pick<WorksheetMeta, "grade" | "subject" | "topicId">): DeckContext {
+export function deckContext(meta: Pick<WorksheetMeta, "grade" | "subject" | "topicId" | "language">): DeckContext {
   const description = describeTopic(meta.grade, meta.subject, meta.topicId);
   return {
     band: gradeBand(meta.grade),
-    lang: deckLanguage(meta.subject, meta.grade),
+    lang: deckLanguage(meta.subject, meta.grade, meta.language),
     footer: `${description.gradeLabel} ${description.subjectName}`,
     spine: subjectStyles[meta.subject].spine,
   };
 }
 
-// A slideshow lesson on screen, ready to present.
 export function DeckView({ deck, meta, titleAs = "h2" }: { deck: Deck; meta: WorksheetMeta; titleAs?: "h1" | "h2" }) {
   const description = describeTopic(meta.grade, meta.subject, meta.topicId);
   const context = deckContext(meta);

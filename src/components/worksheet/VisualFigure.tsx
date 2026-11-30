@@ -2,8 +2,7 @@ import { picturePath } from "@/lib/pictures";
 import type { Visual } from "@/lib/worksheet";
 import { drawVisual, viewBoxOf, type Prim } from "./visual-geometry";
 
-// A worksheet drawing on screen and in the browser's print view. On a slide
-// (`slide`), the drawing scales with the slide instead of having a fixed size.
+// With `slide`, the drawing scales with the slide instead of a fixed size.
 export function VisualFigure({ visual, big = false, slide = false }: { visual: Visual; big?: boolean; slide?: boolean }) {
   if (visual.kind === "pictures") {
     const size = slide ? "h-[4.2cqw] w-[4.2cqw]" : big ? "h-10 w-10" : "h-8 w-8";

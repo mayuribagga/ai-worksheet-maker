@@ -1,9 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-// The link in the confirmation email sends users here with a one-time code.
-// We swap the code for a login session, then send them to the home page, or
-// back to the page they started from (like Premium) if it's on this site.
+// Email confirmation links land here with a one-time code. `next` sends them
+// back to where they started (e.g. Premium), as long as it's on this site.
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");

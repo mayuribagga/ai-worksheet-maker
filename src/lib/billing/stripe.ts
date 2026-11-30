@@ -1,9 +1,7 @@
 import Stripe from "stripe";
 
-// The Stripe client, for server code only. Payments, renewals, cancellations
-// and failed-payment retries all happen in Stripe; the site sends people to
-// Stripe's checkout and billing pages and keeps a copy of each
-// subscription's status (see sync.ts).
+// Server-only. Stripe handles billing; we keep a copy of each subscription's
+// status (see sync.ts).
 let client: Stripe | undefined;
 
 export function stripe(): Stripe {
@@ -16,14 +14,13 @@ export function stripe(): Stripe {
   return client;
 }
 
-// The $10/month Premium price, set up once in the Stripe dashboard.
 export function premiumPriceId(): string {
   const price = process.env.STRIPE_PRICE_ID;
   if (!price) throw new Error("STRIPE_PRICE_ID is missing from the environment.");
   return price;
 }
 
-// Whether payments are set up, so pages can explain instead of failing.
+// Lets pages explain instead of failing when billing isn't configured.
 export function billingConfigured(): boolean {
   const missing = ["STRIPE_SECRET_KEY", "STRIPE_PRICE_ID", "SUPABASE_SECRET_KEY"].filter((name) => !process.env[name]);
   if (missing.length) {

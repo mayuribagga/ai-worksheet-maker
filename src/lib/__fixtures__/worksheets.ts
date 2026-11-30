@@ -1,7 +1,5 @@
 import type { Worksheet, WorksheetMeta } from "../worksheet";
 
-// Example worksheets for each age group, written the way Claude is asked to
-// write them. Tests check they're valid and fit their grade.
 export const fixtures: { name: string; meta: WorksheetMeta; worksheet: Worksheet }[] = [
   {
     name: "Grade 2 Core French picture vocabulary",

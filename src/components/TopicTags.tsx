@@ -1,7 +1,6 @@
 import type { SubjectId, TopicDescription } from "@/data/curriculum";
 import { subjectStyles } from "@/lib/subjects";
 
-// Grade and subject as small tags, colour-coded by subject.
 export function TopicTags({
   subject,
   description,
