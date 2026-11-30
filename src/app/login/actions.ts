@@ -55,13 +55,15 @@ export async function signup(formData: FormData) {
     redirect(`/signup?error=${encodeURIComponent("Password doesn't meet the requirements.")}`);
   }
 
+  // Where to go once the account is confirmed, like the Premium page.
+  const next = safeNext(formData.get("next"));
   const supabase = await createClient();
   const origin = (await headers()).get("origin");
 
   const { error } = await supabase.auth.signUp({
     ...credentials,
     options: {
-      emailRedirectTo: `${origin}/auth/callback`,
+      emailRedirectTo: `${origin}/auth/callback${next ? `?${new URLSearchParams({ next })}` : ""}`,
       // Saved with the account and included in the login, so the header can show it.
       data: { full_name: name },
     },
@@ -72,7 +74,10 @@ export async function signup(formData: FormData) {
   }
 
   redirect(
-    `/login?message=${encodeURIComponent("Check your email for a link to confirm your account.")}`,
+    `/login?${new URLSearchParams({
+      message: "Check your email for a link to confirm your account.",
+      ...(next ? { next } : {}),
+    })}`,
   );
 }
 

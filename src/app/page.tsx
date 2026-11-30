@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { HeroActions } from "@/components/HeroActions";
+import { PremiumPromo } from "@/components/PremiumPromo";
 import { ChooseIcon, PrinterIcon, SparkleWandIcon, SubjectIcon } from "@/components/Icons";
 import { ResourceCard } from "@/components/ResourceCard";
 import { SamplePreview } from "@/components/SamplePreview";
@@ -152,6 +153,9 @@ export default function Home() {
           })}
         </ul>
       </section>
+
+      {/* Premium: unlimited generations for $10 a month. */}
+      <PremiumPromo />
 
       {/* Mayuri's own resources, on exercise-book paper. */}
       <section aria-labelledby="resources-heading" className="ruled border-y-2 border-line">

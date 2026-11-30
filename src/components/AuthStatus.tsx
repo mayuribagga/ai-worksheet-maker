@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatDate, planFrom, type SubscriptionRow } from "@/lib/billing/plan";
 import { createClient } from "@/lib/supabase/server";
 import { AccountMenu } from "./AccountMenu";
 
@@ -23,12 +24,27 @@ export async function AuthStatus() {
     );
   }
 
+  // Row-level security returns only this user's subscription, if any.
+  const { data: subscription } = await supabase
+    .from("subscriptions")
+    .select("status, stripe_customer_id, current_period_end, cancel_at")
+    .maybeSingle<SubscriptionRow>();
+  const plan = planFrom(subscription ?? null);
+
   return (
     <div className="flex items-center gap-3">
       <Link href="/generate" className="btn-primary text-sm">
         Make a worksheet
       </Link>
-      <AccountMenu email={email} name={displayName(savedName, email)} />
+      <AccountMenu
+        email={email}
+        name={displayName(savedName, email)}
+        plan={{
+          premium: plan.premium,
+          state: plan.state,
+          date: plan.periodEnd ? formatDate(plan.periodEnd) : null,
+        }}
+      />
     </div>
   );
 }

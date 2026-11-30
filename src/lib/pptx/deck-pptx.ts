@@ -2,6 +2,7 @@ import PptxGenJS from "pptxgenjs";
 import { slideLabels, deckLanguage, type SlideLabels } from "@/components/slides/labels";
 import { kindLabel } from "@/components/worksheet/labels";
 import { describeTopic } from "@/data/curriculum";
+import { brand } from "@/lib/brand";
 import type { SubjectId } from "@/data/subjects";
 import type { Deck, Slide } from "@/lib/deck";
 import { gradeBand, type GradeBand } from "@/lib/grade-bands";
@@ -98,8 +99,8 @@ export async function deckPptx(deck: Deck, meta: WorksheetMeta): Promise<Buffer>
   const pptx = new PptxGenJS();
   pptx.layout = "LAYOUT_WIDE";
   pptx.title = deck.title;
-  pptx.author = "Mayuri Teaches";
-  pptx.company = "Mayuri Teaches";
+  pptx.author = brand.owner;
+  pptx.company = brand.name;
 
   const description = describeTopic(meta.grade, meta.subject, meta.topicId);
   const lang = deckLanguage(meta.subject, meta.grade);

@@ -23,7 +23,10 @@ export type GenerateState = {
   meta?: WorksheetMeta;
   savedId?: string;
   saveFailed?: boolean;
-  remainingToday?: number;
+  // How many generations are left today; null for Premium (no limit).
+  remainingToday?: number | null;
+  // Set when a free user has used today's generations, to offer Premium.
+  limitReached?: boolean;
   error?: string;
 };
 
@@ -60,16 +63,21 @@ export async function generateWorksheet(
   }
 
   // Count this generation against the user's daily limit, when it's on. The
-  // database does the counting so the limit can't be bypassed from the browser.
-  let remainingToday: number | undefined;
+  // database does the counting so the limit can't be bypassed from the
+  // browser, and it knows who has Premium (no limit: it returns null).
+  let remainingToday: number | null | undefined;
   if (DAILY_LIMIT_ENABLED) {
     const { data, error: limitError } = await supabase.rpc("use_generation");
     if (limitError) {
       console.error("Checking the daily limit failed:", limitError);
       return { error: "Couldn't check your daily worksheet limit. Please try again." };
     }
-    if (data < 0) {
-      return { error: "You've reached today's worksheet limit. You can make more tomorrow." };
+    if (data !== null && data < 0) {
+      return {
+        limitReached: true,
+        remainingToday: 0,
+        error: "You've used all of today's free worksheets and lessons.",
+      };
     }
     remainingToday = data;
   }

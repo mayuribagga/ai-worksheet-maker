@@ -51,7 +51,7 @@ export async function updateSession(request: NextRequest) {
   return response;
 }
 
-const membersOnly = ["/generate", "/worksheets"];
+const membersOnly = ["/generate", "/worksheets", "/account"];
 
 // Redirects while keeping any refreshed login cookies set above.
 function redirectTo(

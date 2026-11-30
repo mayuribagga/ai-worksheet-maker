@@ -6,17 +6,18 @@ type SubmitButtonProps = {
   label: string;
   pendingLabel: string;
   disabled?: boolean;
+  className?: string;
 };
 
 // A submit button that shows a different label while the form is sending.
-export function SubmitButton({ label, pendingLabel, disabled = false }: SubmitButtonProps) {
+export function SubmitButton({ label, pendingLabel, disabled = false, className = "btn-primary" }: SubmitButtonProps) {
   const { pending } = useFormStatus();
 
   return (
     <button
       type="submit"
       disabled={pending || disabled}
-      className="btn-primary"
+      className={className}
     >
       {pending ? pendingLabel : label}
     </button>

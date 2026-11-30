@@ -8,6 +8,7 @@ import { useDismiss } from "./useDismiss";
 const links = [
   { href: "/library", label: "Library" },
   { href: "/resources", label: "Resources" },
+  { href: "/premium", label: "Premium" },
   { href: "/contact", label: "Contact" },
 ];
 

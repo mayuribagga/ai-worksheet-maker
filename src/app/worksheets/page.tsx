@@ -25,7 +25,7 @@ export default function WorksheetsPage() {
 
 function ListSkeleton() {
   return (
-    <div aria-label="Loading your worksheets" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div role="status" aria-label="Loading your worksheets" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {[0, 1, 2].map((i) => (
         <div key={i} className="card flex flex-col gap-3 p-4">
           <div className="skeleton aspect-[4/3] w-full rounded-2xl" />

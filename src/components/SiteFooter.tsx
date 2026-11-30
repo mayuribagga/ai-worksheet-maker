@@ -29,18 +29,21 @@ export function SiteFooter() {
           ))}
         </nav>
       </div>
-      {/* Credit for the worksheet pictures, which their licence requires. */}
-      <p className="mx-auto w-full max-w-6xl px-5 pb-6 text-xs text-muted sm:px-6">
-        Worksheet pictures:{" "}
-        <a href="https://github.com/jdecked/twemoji" className="underline hover:text-ink">
-          Twemoji
-        </a>{" "}
-        by X Corp and contributors,{" "}
-        <a href="https://creativecommons.org/licenses/by/4.0/" className="underline hover:text-ink">
-          CC BY 4.0
-        </a>
-        .
-      </p>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 border-t-2 border-line px-5 py-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 sm:px-6">
+        <p className="text-sm text-ink">{brand.copyright}</p>
+        {/* The small worksheet pictures are Twemoji, made by others; their
+            licence (CC BY 4.0) lets the site use them only with this credit. */}
+        <p className="text-xs text-muted">
+          Worksheet pictures from{" "}
+          <a href="https://github.com/jdecked/twemoji" className="underline hover:text-ink">
+            Twemoji
+          </a>
+          ,{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/" className="underline hover:text-ink">
+            CC BY 4.0
+          </a>
+        </p>
+      </div>
     </footer>
   );
 }

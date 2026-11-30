@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
+import { EditableWorksheet } from "@/components/editor/EditableWorksheet";
 import { CheckIcon, SparkleWandIcon, SubjectIcon } from "@/components/Icons";
 import { PrintableWorksheet } from "@/components/PrintableWorksheet";
 import { DeckView } from "@/components/slides/DeckView";
 import { PrintableDeck } from "@/components/slides/PrintableDeck";
 import { Sparkle } from "@/components/Sparkle";
 import { WorksheetActions } from "@/components/WorksheetActions";
-import { WorksheetView } from "@/components/WorksheetView";
 import {
   courseFor,
   findTopic,
@@ -21,14 +21,26 @@ import {
 import { generateHref } from "@/data/links";
 import { kindsFor, resourceKinds, type ResourceKind } from "@/data/resource-kinds";
 import { subjectStyles } from "@/lib/subjects";
+import { PREMIUM_PRICE_LABEL } from "@/lib/billing/plan";
 import { DAILY_LIMIT } from "@/lib/limits";
+import type { Worksheet } from "@/lib/worksheet";
 import { generateWorksheet, type GenerateState } from "./actions";
 import { defaultChoices, type FormChoices } from "./choices";
 
 const initialState: GenerateState = {};
 
-export function GenerateForm({ initial = defaultChoices }: { initial?: FormChoices }) {
+// What the user can still make today, checked when the page loads:
+// remaining is null for Premium members (no limit).
+export type Usage = { remaining: number | null | undefined; premium: boolean };
+
+export function GenerateForm({ initial = defaultChoices, usage }: { initial?: FormChoices; usage?: Usage }) {
   const [state, formAction, pending] = useActionState(generateWorksheet, initialState);
+  // Edits made to the worksheet just generated, so printing includes them.
+  const [edited, setEdited] = useState<{ from: GenerateState; worksheet: Worksheet } | null>(null);
+  const worksheet = edited?.from === state ? edited.worksheet : state.worksheet;
+  const remaining = state.remainingToday !== undefined ? state.remainingToday : usage?.remaining;
+  const premium = usage?.premium ?? false;
+  const atLimit = Boolean(state.limitReached) || remaining === 0;
   const [grade, setGrade] = useState(initial.grade);
   const [subject, setSubject] = useState<SubjectId>(initial.subject);
   const [topicId, setTopicId] = useState(initial.topicId);
@@ -183,14 +195,15 @@ export function GenerateForm({ initial = defaultChoices }: { initial?: FormChoic
           </fieldset>
 
           <div className="flex flex-col gap-3 border-t-2 border-line pt-5">
-            <button type="submit" disabled={pending || !topicId} className="btn-primary w-full py-3 text-base">
+            <button type="submit" disabled={pending || !topicId || atLimit} className="btn-primary w-full py-3 text-base">
               <SparkleWandIcon className="h-5 w-5" />
-              {pending ? `Writing your ${kindName}…` : `Make ${kindName}`}
+              {pending ? `Writing your ${kindName}…` : atLimit ? "Today's free limit reached" : `Make ${kindName}`}
             </button>
-            {!topicId && !pending && (
+            {!topicId && !pending && !atLimit && (
               <p className="text-center text-xs text-muted">Choose a topic to continue.</p>
             )}
-            {state.remainingToday !== undefined && <DailyMeter remaining={state.remainingToday} />}
+            {typeof remaining === "number" && <DailyMeter remaining={remaining} />}
+            {remaining === null && premium && <PremiumMeter />}
           </div>
         </form>
 
@@ -207,33 +220,32 @@ export function GenerateForm({ initial = defaultChoices }: { initial?: FormChoic
             <GeneratingSheet />
           ) : (state.worksheet || state.deck) && state.meta ? (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                {state.savedId ? (
-                  <p className="flex items-center gap-2 text-sm text-ink">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet text-white">
-                      <CheckIcon className="h-3.5 w-3.5" />
-                    </span>
-                    Saved to{" "}
-                    <Link href="/worksheets" className="link">
-                      My worksheets
-                    </Link>
-                  </p>
-                ) : (
-                  <p className="alert alert-warning">
-                    This {state.deck ? "lesson" : "worksheet"} couldn&apos;t be saved, but you can still use it below.
-                  </p>
-                )}
-                <WorksheetActions worksheetId={state.savedId} slides={Boolean(state.deck)} />
-              </div>
-              {/* A new key for each one resets the answer key switch or the current slide. */}
+              {remaining === 0 && <UpgradeBanner />}
+              {/* A new key for each one resets the editor, the answer key switch or the current slide. */}
               {state.deck ? (
-                <DeckView key={state.savedId ?? state.deck.title} deck={state.deck} meta={state.meta} />
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <SavedNote saved={Boolean(state.savedId)} what="lesson" />
+                    <WorksheetActions worksheetId={state.savedId} slides />
+                  </div>
+                  <DeckView key={state.savedId ?? state.deck.title} deck={state.deck} meta={state.meta} />
+                </>
               ) : (
                 state.worksheet && (
-                  <WorksheetView key={state.savedId ?? state.worksheet.title} worksheet={state.worksheet} meta={state.meta} />
+                  <EditableWorksheet
+                    key={state.savedId ?? state.worksheet.title}
+                    worksheet={state.worksheet}
+                    meta={state.meta}
+                    worksheetId={state.savedId}
+                    start={<SavedNote saved={Boolean(state.savedId)} what="worksheet" />}
+                    onSaved={(w) => setEdited({ from: state, worksheet: w })}
+                    printable={false}
+                  />
                 )
               )}
             </>
+          ) : state.limitReached || (atLimit && !state.error) ? (
+            <LimitReached />
           ) : (
             <>
               {state.error && (
@@ -253,7 +265,7 @@ export function GenerateForm({ initial = defaultChoices }: { initial?: FormChoic
           {state.deck ? (
             <PrintableDeck deck={state.deck} meta={state.meta} />
           ) : (
-            state.worksheet && <PrintableWorksheet worksheet={state.worksheet} meta={state.meta} />
+            worksheet && <PrintableWorksheet worksheet={worksheet} meta={state.meta} />
           )}
         </div>
       )}
@@ -273,14 +285,88 @@ function groupByStrand(topics: Topic[]): [string, Topic[]][] {
 function DailyMeter({ remaining }: { remaining: number }) {
   const left = Math.max(0, remaining);
   return (
-    <div className="flex items-center justify-between gap-3 text-xs text-muted">
-      <span>{left === 1 ? "1 worksheet left today" : `${left} worksheets left today`}</span>
-      <span aria-hidden className="flex gap-1">
-        {Array.from({ length: DAILY_LIMIT }, (_, i) => (
-          <span key={i} className={`h-1.5 w-1.5 rounded-full ${i < left ? "bg-violet" : "bg-line"}`} />
-        ))}
-      </span>
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between gap-3 text-xs text-muted">
+        <span>{left === 1 ? "1 free resource left today" : `${left} free resources left today`}</span>
+        <span aria-hidden className="flex gap-1">
+          {Array.from({ length: DAILY_LIMIT }, (_, i) => (
+            <span key={i} className={`h-1.5 w-1.5 rounded-full ${i < left ? "bg-violet" : "bg-line"}`} />
+          ))}
+        </span>
+      </div>
+      {left <= 3 && (
+        <Link href="/premium" className="link self-start text-xs">
+          Need more? Premium is unlimited
+        </Link>
+      )}
     </div>
+  );
+}
+
+function SavedNote({ saved, what }: { saved: boolean; what: string }) {
+  return saved ? (
+    <p className="flex items-center gap-2 text-sm text-ink">
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet text-white">
+        <CheckIcon className="h-3.5 w-3.5" />
+      </span>
+      Saved to{" "}
+      <Link href="/worksheets" className="link">
+        My worksheets
+      </Link>
+    </p>
+  ) : (
+    <p className="alert alert-warning">This {what} couldn&apos;t be saved, but you can still use it below.</p>
+  );
+}
+
+function PremiumMeter() {
+  return (
+    <p className="flex items-center justify-center gap-2 text-xs text-royal">
+      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-royal" />
+      Premium: unlimited worksheets and lessons
+    </p>
+  );
+}
+
+// Shown in place of the preview when a free user has used today's
+// generations: what happened, when it resets, and the way to keep going.
+function LimitReached() {
+  return (
+    <div role="status" className="flex min-h-[26rem] flex-col items-center justify-center gap-5 rounded-3xl border-2 border-lilac bg-paper p-8 text-center">
+      <div aria-hidden className="flex gap-1.5">
+        {Array.from({ length: DAILY_LIMIT }, (_, i) => (
+          <span key={i} className="h-2.5 w-2.5 rounded-full bg-violet" />
+        ))}
+      </div>
+      <div className="flex max-w-md flex-col gap-2">
+        <h2 className="font-display text-2xl font-bold text-ink">You&apos;ve made {DAILY_LIMIT} resources today</h2>
+        <p className="text-muted">
+          That&apos;s today&apos;s free limit. It resets at midnight (Toronto time), or you can keep going now with
+          Premium: unlimited worksheets, tests and slideshow lessons for {PREMIUM_PRICE_LABEL}.
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <Link href="/premium" className="btn-primary">
+          Upgrade to Premium
+        </Link>
+        <Link href="/worksheets" className="btn-secondary">
+          My worksheets
+        </Link>
+      </div>
+      <p className="text-xs text-muted">Cancel anytime. Everything you&apos;ve made stays yours either way.</p>
+    </div>
+  );
+}
+
+// A slim note after the last free generation of the day.
+function UpgradeBanner() {
+  return (
+    <p className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-lilac bg-lilac/15 px-4 py-3 text-sm text-ink">
+      <span>That was your last free resource today. Premium makes it unlimited for {PREMIUM_PRICE_LABEL}.</span>
+      <Link href="/premium" className="btn-secondary text-sm">
+        See Premium
+      </Link>
+    </p>
   );
 }
 

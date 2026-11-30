@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { totalTopicCount } from "@/data/curriculum";
+import { currentPlan, generationsLeft } from "@/lib/billing/plan-server";
 import { choicesFrom } from "./choices";
 import { GenerateForm } from "./GenerateForm";
 
@@ -31,5 +32,7 @@ export default function GeneratePage({ searchParams }: PageProps<"/generate">) {
 }
 
 async function PrefilledForm({ searchParams }: { searchParams: PageProps<"/generate">["searchParams"] }) {
-  return <GenerateForm initial={choicesFrom(await searchParams)} />;
+  // The user's plan and what's left today, so the form can show them up front.
+  const [params, plan, remaining] = await Promise.all([searchParams, currentPlan(), generationsLeft()]);
+  return <GenerateForm initial={choicesFrom(params)} usage={{ remaining, premium: plan?.premium ?? false }} />;
 }

@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { EditableWorksheet } from "@/components/editor/EditableWorksheet";
 import { ArrowLeftIcon } from "@/components/Icons";
-import { PrintableWorksheet } from "@/components/PrintableWorksheet";
 import { DeckView } from "@/components/slides/DeckView";
 import { PrintableDeck } from "@/components/slides/PrintableDeck";
 import { WorksheetActions } from "@/components/WorksheetActions";
-import { WorksheetView } from "@/components/WorksheetView";
 import { deleteWorksheet } from "../actions";
 import { loadWorksheet } from "../load";
 import { DeleteButton } from "./DeleteButton";
@@ -29,15 +28,37 @@ async function SavedWorksheet({ params }: { params: Promise<{ id: string }> }) {
     notFound();
   }
 
+  const backLink = (
+    <Link href="/worksheets" className="link inline-flex items-center gap-1.5 py-1 text-sm">
+      <ArrowLeftIcon className="h-4 w-4" />
+      My worksheets
+    </Link>
+  );
+
+  // Worksheets can be edited; the editor has its own toolbar and print copy.
+  if (result.status === "ok" && result.worksheet) {
+    return (
+      <EditableWorksheet
+        worksheet={result.worksheet}
+        meta={result.meta}
+        worksheetId={result.id}
+        titleAs="h1"
+        start={backLink}
+        extraActions={
+          <form action={deleteWorksheet.bind(null, result.id)}>
+            <DeleteButton />
+          </form>
+        }
+      />
+    );
+  }
+
   return (
     <>
       {/* What's on screen. Printing shows only the printable version below. */}
       <div className="flex flex-col gap-6 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/worksheets" className="link inline-flex items-center gap-1.5 py-1 text-sm">
-            <ArrowLeftIcon className="h-4 w-4" />
-            My worksheets
-          </Link>
+          {backLink}
           {result.status === "ok" && (
             <div className="flex flex-wrap items-center gap-2">
               <form action={deleteWorksheet.bind(null, result.id)}>
@@ -48,12 +69,8 @@ async function SavedWorksheet({ params }: { params: Promise<{ id: string }> }) {
           )}
         </div>
 
-        {result.status === "ok" ? (
-          result.deck ? (
-            <DeckView deck={result.deck} meta={result.meta} titleAs="h1" />
-          ) : (
-            <WorksheetView worksheet={result.worksheet} meta={result.meta} titleAs="h1" />
-          )
+        {result.status === "ok" && result.deck ? (
+          <DeckView deck={result.deck} meta={result.meta} titleAs="h1" />
         ) : (
           <p className="alert alert-error">
             This worksheet&apos;s saved data is damaged, so it can&apos;t be shown. You can delete it
@@ -62,13 +79,9 @@ async function SavedWorksheet({ params }: { params: Promise<{ id: string }> }) {
         )}
       </div>
 
-      {result.status === "ok" && (
+      {result.status === "ok" && result.deck && (
         <div className="hidden print:block">
-          {result.deck ? (
-            <PrintableDeck deck={result.deck} meta={result.meta} />
-          ) : (
-            <PrintableWorksheet worksheet={result.worksheet} meta={result.meta} />
-          )}
+          <PrintableDeck deck={result.deck} meta={result.meta} />
         </div>
       )}
     </>
@@ -77,7 +90,7 @@ async function SavedWorksheet({ params }: { params: Promise<{ id: string }> }) {
 
 function WorksheetSkeleton() {
   return (
-    <div aria-label="Loading worksheet" className="card flex flex-col gap-4 p-8">
+    <div role="status" aria-label="Loading worksheet" className="card flex flex-col gap-4 p-8">
       <div className="skeleton h-7 w-2/3" />
       <div className="skeleton h-4 w-1/2" />
       <div className="skeleton mt-6 h-4 w-5/6" />
