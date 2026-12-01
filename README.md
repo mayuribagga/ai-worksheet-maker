@@ -1,4 +1,4 @@
-# Mayuri Teaches
+# Mayuri Teaches - AI Worksheet Maker
 
 Mayuri Teaches is a web app for creating printable learning resources based on Ontario curriculum topics for Grades 1–8. Teachers, parents, and tutors can browse topics, generate a resource with an answer key, edit it, and save it to their account.
 
